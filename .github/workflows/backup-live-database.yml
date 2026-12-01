@@ -32,7 +32,7 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Is the live system set up?
         id: ready
         env:
@@ -52,7 +52,7 @@ jobs:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
           RESTORE_URL: postgresql://postgres:scratch@localhost:5432/postgres
         run: scripts/backup/backup.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.ready.outputs.go == 'yes'
         with:
           name: live-backup
