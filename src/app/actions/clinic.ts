@@ -2492,15 +2492,20 @@ export async function createConsentFormAction(input: unknown) {
 
 // ── Patient import (clinic admin) ──────────────────────────────────────────
 
-const csvInput = z.object({ csv: z.string().min(1).max(MAX_IMPORT_BYTES) });
+const csvInput = z.object({
+  csv: z.string().min(1).max(MAX_IMPORT_BYTES),
+  /** The admin's answer when the file's dates could be read both ways. */
+  dateOrder: z.enum(["dmy", "mdy"]).optional(),
+});
 
-export async function checkImportAction(input: { csv: string }) {
+export async function checkImportAction(input: { csv: string; dateOrder?: "dmy" | "mdy" }) {
   return staffAction(
     "patients:import",
     async (_ctx, actor) => {
       const v = parse(csvInput, input);
-      const r = await withActor(actor, (tx) => checkImport(tx, v.csv));
+      const r = await withActor(actor, (tx) => checkImport(tx, v.csv, { dateOrder: v.dateOrder }));
       return {
+        dateQuestion: r.dateQuestion ?? null,
         ready: r.ok.length,
         withPackage: r.ok.filter((x) => x.package).length,
         problems: r.problems.slice(0, 300),
@@ -2513,13 +2518,14 @@ export async function checkImportAction(input: { csv: string }) {
   );
 }
 
-export async function runImportAction(input: { csv: string }) {
+export async function runImportAction(input: { csv: string; dateOrder?: "dmy" | "mdy" }) {
   return staffAction("patients:import", async (ctx, actor) => {
     const v = parse(csvInput, input);
     const r = await withActor(actor, (tx) =>
       runImport(tx, actor, v.csv, {
         filePrefix: ctx.tenant.slug.charAt(0).toUpperCase(),
         isDemo: ctx.tenant.isDemo,
+        dateOrder: v.dateOrder,
       }),
     );
     revalidatePath("/patients");
@@ -2528,16 +2534,21 @@ export async function runImportAction(input: { csv: string }) {
 }
 
 /** Patients → Import → Upcoming appointments: check (books, then undoes) and import. */
-export async function appointmentImportAction(input: { csv: string; dryRun: boolean }) {
+export async function appointmentImportAction(input: {
+  csv: string;
+  dryRun: boolean;
+  dateOrder?: "dmy" | "mdy";
+}) {
   return staffAction(
     "patients:import",
     async (_ctx, actor) => {
       const v = parse(csvInput.extend({ dryRun: z.boolean() }), input);
       const r = await withActor(actor, (tx) =>
-        importAppointments(tx, actor, v.csv, { dryRun: v.dryRun }),
+        importAppointments(tx, actor, v.csv, { dryRun: v.dryRun, dateOrder: v.dateOrder }),
       );
       if (!v.dryRun) refreshScreens();
       return {
+        dateQuestion: r.dateQuestion ?? null,
         booked: r.booked,
         problems: r.problems.slice(0, 300),
         problemCount: r.problems.length,

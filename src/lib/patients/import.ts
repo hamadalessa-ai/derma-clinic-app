@@ -115,6 +115,8 @@ export interface ImportRow {
 }
 
 export interface ImportCheck {
+  /** Set when the file's dates could be read both ways: ask, then check again with dateOrder. */
+  dateQuestion?: { example: string };
   ok: ImportRow[];
   problems: { line: number; problems: RowProblem[]; name: string }[];
   missingColumns: Column[];
@@ -128,15 +130,22 @@ function gender(s: string): "male" | "female" | null {
   return null;
 }
 
-/** YYYY-MM-DD, DD/MM/YYYY or DD-MM-YYYY (Gregorian). */
-export function isoDate(s: string): string | null {
+/** How a file writes dates like 05/03/2027: day first (most of the world) or month first (US). */
+export type DateOrder = "dmy" | "mdy";
+
+/**
+ * YYYY-MM-DD, or DD/MM/YYYY (MM/DD/YYYY when `order` is "mdy"), with / - or . (Gregorian).
+ */
+export function isoDate(s: string, order: DateOrder = "dmy"): string | null {
   const v = westernDigits(s.trim());
   let y: number, m: number, d: number;
   let r = v.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
   if (r) [y, m, d] = [Number(r[1]), Number(r[2]), Number(r[3])];
-  else if ((r = v.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/)))
-    [d, m, y] = [Number(r[1]), Number(r[2]), Number(r[3])];
-  else return null;
+  else if ((r = v.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/))) {
+    const [a, b] = [Number(r[1]), Number(r[2])];
+    [d, m] = order === "mdy" ? [b, a] : [a, b];
+    y = Number(r[3]);
+  } else return null;
   const date = new Date(Date.UTC(y, m - 1, d));
   if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d)
     return null;
@@ -144,7 +153,42 @@ export function isoDate(s: string): string | null {
   return date.toISOString().slice(0, 10);
 }
 
-export async function checkImport(tx: TenantTx, csv: string): Promise<ImportCheck> {
+/**
+ * Which way round a file writes its dates. "dmy"/"mdy" when a date proves it (a part above 12),
+ * "ask" when every such date could be read both ways (05/03/2027), "none" when there are none.
+ * A wrong guess here would silently book appointments on the wrong day, so we never guess.
+ */
+export function dateOrderOf(values: string[]): DateOrder | "ask" | "none" {
+  let dayFirst = false;
+  let monthFirst = false;
+  let either = false;
+  for (const raw of values) {
+    const r = westernDigits(raw.trim()).match(/^(\d{1,2})[-/.](\d{1,2})[-/.]\d{4}$/);
+    if (!r) continue;
+    const [a, b] = [Number(r[1]), Number(r[2])];
+    if (a > 12 && b <= 12) dayFirst = true;
+    else if (b > 12 && a <= 12) monthFirst = true;
+    else if (a !== b) either = true;
+  }
+  if (dayFirst && !monthFirst) return "dmy";
+  if (monthFirst && !dayFirst) return "mdy";
+  if (dayFirst && monthFirst) return "dmy"; // mixed file: the wrong rows fail as "bad date"
+  return either ? "ask" : "none";
+}
+
+/** The first date in the file that could be read both ways (for the question on screen). */
+export function ambiguousExample(values: string[]) {
+  return values.find((raw) => {
+    const r = westernDigits(raw.trim()).match(/^(\d{1,2})[-/.](\d{1,2})[-/.]\d{4}$/);
+    return !!r && Number(r[1]) <= 12 && Number(r[2]) <= 12 && r[1] !== r[2];
+  });
+}
+
+export async function checkImport(
+  tx: TenantTx,
+  csv: string,
+  opts: { dateOrder?: DateOrder } = {},
+): Promise<ImportCheck> {
   const rows = parseCsv(csv);
   const [header = [], ...body] = rows;
   const cols = mapHeader(header);
@@ -152,6 +196,22 @@ export async function checkImport(tx: TenantTx, csv: string): Promise<ImportChec
     (c) => cols[c] === undefined,
   );
   if (missingColumns.length) return { ok: [], problems: [], missingColumns, total: body.length };
+  const dateCells = body.flatMap((r) =>
+    (["dateOfBirth", "packageBoughtOn"] as Column[])
+      .filter((c) => cols[c] !== undefined)
+      .map((c) => r[cols[c]!] ?? ""),
+  );
+  const found = dateOrderOf(dateCells);
+  if (found === "ask" && !opts.dateOrder) {
+    return {
+      ok: [],
+      problems: [],
+      missingColumns: [],
+      total: body.length,
+      dateQuestion: { example: ambiguousExample(dateCells) ?? "" },
+    };
+  }
+  const order: DateOrder = found === "dmy" || found === "mdy" ? found : (opts.dateOrder ?? "dmy");
 
   const existing = await tx
     .select({ phone: patients.phone, nameAr: patients.fullNameAr, file: patients.fileNumber })
@@ -182,7 +242,7 @@ export async function checkImport(tx: TenantTx, csv: string): Promise<ImportChec
     const g = gender(get(r, "gender"));
     if (!g) p.push("bad_gender");
     const dobRaw = get(r, "dateOfBirth");
-    const dob = dobRaw ? isoDate(dobRaw) : null;
+    const dob = dobRaw ? isoDate(dobRaw, order) : null;
     if (dobRaw && !dob) p.push("bad_date");
     const email = get(r, "email") || null;
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) p.push("bad_email");
@@ -201,7 +261,7 @@ export async function checkImport(tx: TenantTx, csv: string): Promise<ImportChec
       if (!Number.isInteger(used) || used < 0 || (tpl && used > tpl.sessions))
         p.push("bad_sessions");
       const boughtRaw = get(r, "packageBoughtOn");
-      const boughtOn = boughtRaw ? isoDate(boughtRaw) : null;
+      const boughtOn = boughtRaw ? isoDate(boughtRaw, order) : null;
       if (boughtRaw && !boughtOn) p.push("bad_date");
       if (tpl) pkg = { templateId: tpl.id, used: Number.isInteger(used) ? used : 0, boughtOn };
     }
@@ -248,11 +308,11 @@ export async function runImport(
   tx: TenantTx,
   actor: Actor,
   csv: string,
-  opts: { filePrefix: string; isDemo: boolean },
+  opts: { filePrefix: string; isDemo: boolean; dateOrder?: DateOrder },
 ) {
   assertCan(actor.roles, "patients:import");
-  const check = await checkImport(tx, csv);
-  if (check.missingColumns.length)
+  const check = await checkImport(tx, csv, { dateOrder: opts.dateOrder });
+  if (check.missingColumns.length || check.dateQuestion)
     return { imported: 0, packages: 0, skipped: check.problems.length, check };
   let packages = 0;
   for (const r of check.ok) {

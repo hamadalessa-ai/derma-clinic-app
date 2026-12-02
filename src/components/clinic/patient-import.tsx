@@ -11,8 +11,11 @@ import { Notice } from "@/components/ui/notice";
 import { TEMPLATE_CSV } from "@/lib/patients/import-template";
 import { FormError } from "./form-message";
 import { useAction } from "./use-action";
+import { readCsvFile } from "@/lib/files/read-csv";
+import { DateOrderQuestion } from "./date-order-question";
 
 type Check = {
+  dateQuestion: { example: string } | null;
   ready: number;
   withPackage: number;
   problems: { line: number; problems: string[]; name: string }[];
@@ -29,6 +32,7 @@ export function PatientImport() {
   const [csv, setCsv] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
   const [result, setResult] = useState<Check | null>(null);
+  const [dateOrder, setDateOrder] = useState<"dmy" | "mdy" | undefined>(undefined);
   const [done, setDone] = useState<{ imported: number; packages: number; skipped: number } | null>(
     null,
   );
@@ -75,7 +79,8 @@ export function PatientImport() {
                   if (!f) return;
                   setFileName(f.name);
                   setResult(null);
-                  f.text().then((text) => {
+                  setDateOrder(undefined);
+                  readCsvFile(f).then((text) => {
                     setCsv(text);
                     check.run(
                       () => checkImportAction({ csv: text }),
@@ -94,7 +99,20 @@ export function PatientImport() {
       {result && !done && (
         <Card>
           <CardContent className="flex flex-col gap-3 pt-5 text-sm" data-testid="import-check">
-            {result.missingColumns.length > 0 ? (
+            {result.dateQuestion ? (
+              <DateOrderQuestion
+                example={result.dateQuestion.example}
+                pending={check.pending}
+                onPick={(order) => {
+                  setDateOrder(order);
+                  if (csv)
+                    check.run(
+                      () => checkImportAction({ csv, dateOrder: order }),
+                      (r) => setResult(r),
+                    );
+                }}
+              />
+            ) : result.missingColumns.length > 0 ? (
               <Notice tone="danger">
                 {t("missingColumns", {
                   columns: result.missingColumns.map((c) => t(`col.${c}`)).join("، "),
@@ -130,7 +148,7 @@ export function PatientImport() {
                   onClick={() =>
                     csv &&
                     run.run(
-                      () => runImportAction({ csv }),
+                      () => runImportAction({ csv, dateOrder }),
                       (r) => setDone(r),
                     )
                   }

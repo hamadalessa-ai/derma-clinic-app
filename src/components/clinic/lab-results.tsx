@@ -21,6 +21,7 @@ import { LAB_PRESETS } from "@/lib/labs/presets";
 import { cn } from "@/lib/utils";
 import { FormError, FormSuccess } from "./form-message";
 import { useAction } from "./use-action";
+import { shrinkForUpload } from "@/lib/files/shrink-image";
 
 type Report = LabsView["reports"][number];
 type Request = LabsView["requests"][number];
@@ -488,7 +489,7 @@ function AddResults({
     if (file) {
       setUploading(true);
       const body = new FormData();
-      body.set("file", file);
+      body.set("file", await shrinkForUpload(file));
       const res = await fetch("/api/labs/upload", { method: "POST", body }).catch(() => null);
       setUploading(false);
       if (!res?.ok) {

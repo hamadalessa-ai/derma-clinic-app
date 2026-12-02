@@ -11,8 +11,11 @@ import { Notice } from "@/components/ui/notice";
 import { APPOINTMENT_TEMPLATE_CSV } from "@/lib/booking/appointment-template";
 import { FormError } from "./form-message";
 import { useAction } from "./use-action";
+import { readCsvFile } from "@/lib/files/read-csv";
+import { DateOrderQuestion } from "./date-order-question";
 
 type Result = {
+  dateQuestion: { example: string } | null;
   booked: number;
   problems: { line: number; problem: string; name: string }[];
   problemCount: number;
@@ -29,6 +32,7 @@ export function AppointmentImport() {
   const [csv, setCsv] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
   const [result, setResult] = useState<Result | null>(null);
+  const [dateOrder, setDateOrder] = useState<"dmy" | "mdy" | undefined>(undefined);
   const [done, setDone] = useState<Result | null>(null);
   const why = (p: string) => (t.has(`problem.${p}`) ? t(`problem.${p}`) : tb.has(p) ? tb(p) : p);
 
@@ -94,7 +98,8 @@ export function AppointmentImport() {
                   if (!f) return;
                   setFileName(f.name);
                   setResult(null);
-                  f.text().then((text) => {
+                  setDateOrder(undefined);
+                  readCsvFile(f).then((text) => {
                     setCsv(text);
                     check.run(
                       () => appointmentImportAction({ csv: text, dryRun: true }),
@@ -113,7 +118,20 @@ export function AppointmentImport() {
       {result && !done && (
         <Card>
           <CardContent className="flex flex-col gap-3 pt-5 text-sm" data-testid="appt-import-check">
-            {result.missingColumns.length > 0 ? (
+            {result.dateQuestion ? (
+              <DateOrderQuestion
+                example={result.dateQuestion.example}
+                pending={check.pending}
+                onPick={(order) => {
+                  setDateOrder(order);
+                  if (csv)
+                    check.run(
+                      () => appointmentImportAction({ csv, dryRun: true, dateOrder: order }),
+                      (r) => setResult(r),
+                    );
+                }}
+              />
+            ) : result.missingColumns.length > 0 ? (
               <Notice tone="danger">
                 {t("missingColumns", {
                   columns: result.missingColumns.map((c) => t(`col.${c}`)).join("، "),
@@ -133,7 +151,7 @@ export function AppointmentImport() {
                   onClick={() =>
                     csv &&
                     run.run(
-                      () => appointmentImportAction({ csv, dryRun: false }),
+                      () => appointmentImportAction({ csv, dryRun: false, dateOrder }),
                       (r) => setDone(r),
                     )
                   }

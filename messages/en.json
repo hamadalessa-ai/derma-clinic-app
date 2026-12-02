@@ -2478,5 +2478,11 @@
       "unknown_service": "service not found (write the name as in your services)",
       "unknown_branch": "branch not found"
     }
+  },
+  "dateOrder": {
+    "question": "Your file writes dates like {example}. Which date is that?",
+    "dayFirst": "Day first",
+    "monthFirst": "Month first",
+    "why": "Both readings are possible, so we ask instead of guessing: a wrong guess would put dates on the wrong day."
   }
 }
