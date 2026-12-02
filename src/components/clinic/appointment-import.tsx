@@ -47,7 +47,10 @@ export function AppointmentImport() {
     r.problemCount > 0 ? (
       <div className="flex flex-col gap-1">
         <p>{t("problemsTitle", { n: r.problemCount })}</p>
-        <ul className="bg-muted max-h-72 overflow-auto rounded-lg p-3 text-xs" data-testid="appt-import-problems">
+        <ul
+          className="bg-muted max-h-72 overflow-auto rounded-lg p-3 text-xs"
+          data-testid="appt-import-problems"
+        >
           {r.problems.map((p) => (
             <li key={`${p.line}-${p.problem}`} className="py-0.5">
               {t("line", { line: p.line })} · {p.name || "—"} · {why(p.problem)}

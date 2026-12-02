@@ -140,7 +140,11 @@ export async function importAppointments(
     .from(branches)
     .orderBy(asc(branches.sortOrder));
   const shifts = await tx
-    .select({ memberId: staffSchedules.memberId, branchId: staffSchedules.branchId, wd: staffSchedules.weekday })
+    .select({
+      memberId: staffSchedules.memberId,
+      branchId: staffSchedules.branchId,
+      wd: staffSchedules.weekday,
+    })
     .from(staffSchedules);
 
   const byName = <T extends { ar: string; en: string | null }>(list: T[], raw: string) => {
@@ -201,7 +205,9 @@ export async function importAppointments(
         continue;
       }
       const svcRaw = get(r, "service");
-      const service = serviceRows.filter((s) => s.code === svcRaw.trim()).concat(byName(serviceRows, svcRaw));
+      const service = serviceRows
+        .filter((s) => s.code === svcRaw.trim())
+        .concat(byName(serviceRows, svcRaw));
       const serviceId = [...new Set(service.map((s) => s.id))];
       if (serviceId.length !== 1) {
         fail("unknown_service");

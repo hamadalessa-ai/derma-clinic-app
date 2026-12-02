@@ -20,7 +20,10 @@ const to = new Date(`${DAY}T23:59:59+03:00`);
 
 async function phoneOf(file: string) {
   const [p] = await withActor(admin, (tx) =>
-    tx.select({ phone: patients.phone }).from(patients).where(eq(patients.id, patient(file))),
+    tx
+      .select({ phone: patients.phone })
+      .from(patients)
+      .where(eq(patients.id, patient(file))),
   );
   return p!.phone;
 }
@@ -100,7 +103,12 @@ describe("importing upcoming appointments", () => {
       tx
         .select()
         .from(messages)
-        .where(inArray(messages.appointmentId, booked.map((b) => b.id))),
+        .where(
+          inArray(
+            messages.appointmentId,
+            booked.map((b) => b.id),
+          ),
+        ),
     );
     expect(sent).toHaveLength(0);
 

@@ -382,7 +382,7 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
         ),
         s(
           "قادم من نظام آخر؟ «المرضى ← استيراد»: المرضى أولاً، ثم «المواعيد القادمة». نجرّب كل حجز قبل الحفظ، ولا تصل المرضى رسائل تأكيد.",
-          "Moving from another system? Patients → Import: patients first, then \"Upcoming appointments\". Every booking is tried before saving, and patients get no confirmation message.",
+          'Moving from another system? Patients → Import: patients first, then "Upcoming appointments". Every booking is tried before saving, and patients get no confirmation message.',
         ),
         s(
           "عند اكتمال كل الخطوات تظهر رسالة «عيادتك جاهزة للافتتاح»، ويختفي تذكير التجهيز من صفحة اليوم.",
