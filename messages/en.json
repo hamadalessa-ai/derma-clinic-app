@@ -2311,7 +2311,8 @@
       "services": "Services & prices",
       "team": "Team & hours",
       "patients": "Patients & messages",
-      "website": "Website & subscription"
+      "website": "Website & subscription",
+      "start": "Start"
     },
     "item": {
       "details": "Clinic details",
@@ -2329,7 +2330,8 @@
       "messages": "WhatsApp & AI",
       "website": "Website",
       "subscription": "Subscription",
-      "demo": "Demo"
+      "demo": "Demo",
+      "start": "Getting started"
     }
   },
   "systemStatus": {
@@ -2347,6 +2349,71 @@
       "settingsMissing": "Missing settings in Vercel: {names}.",
       "featureOn": "{name}: set up.",
       "featureOff": "{name}: not set up yet (optional)."
+    }
+  },
+  "setupStart": {
+    "intro": "Set up your clinic in this order. Each step opens the right screen; come back here to see what's left.",
+    "progress": "{done} of {total} steps done",
+    "ready": "Your clinic is ready to open: patients can book and nothing is blocking.",
+    "done": "Done",
+    "todo": "Not done yet",
+    "beforeOpen": "Before you open",
+    "noProblems": "Nothing to fix. Everything a booking needs is in place.",
+    "fix": "Fix",
+    "more": "and {count} more",
+    "nudge": "Finish setting up your clinic ({done} of {total})",
+    "continue": "Continue",
+    "step": {
+      "branches": {
+        "title": "Branches",
+        "hint": "Each location: name, city and map link."
+      },
+      "departments": {
+        "title": "Departments",
+        "hint": "Dermatology, dental or both."
+      },
+      "rooms": {
+        "title": "Rooms and devices",
+        "hint": "Treatment rooms per branch, and devices such as lasers."
+      },
+      "team": {
+        "title": "Team",
+        "hint": "Doctors, nurses and reception. Each gets an invitation link."
+      },
+      "hours": {
+        "title": "Doctors' working hours",
+        "hint": "Weekly shifts per branch, plus days off."
+      },
+      "services": {
+        "title": "Services and prices",
+        "hint": "What you offer, how long it takes, the price and which doctors do it."
+      },
+      "consents": {
+        "title": "Consent forms",
+        "hint": "The forms patients sign before a treatment."
+      },
+      "website": {
+        "title": "Website",
+        "hint": "Your clinic's page: doctors, treatments, contact."
+      },
+      "whatsapp": {
+        "title": "WhatsApp",
+        "hint": "Your clinic's number for confirmations and reminders (connected by our team)."
+      },
+      "booking": {
+        "title": "First test booking",
+        "hint": "Book one appointment to check the whole flow."
+      }
+    },
+    "problem": {
+      "noDoctors": "No doctors yet: add at least one doctor to the team.",
+      "doctorNoHours": "Doctors with no working hours: patients can't book them.",
+      "notJoined": "Invited but not signed in yet (send them their invitation link again).",
+      "serviceNoDoctor": "Services no doctor can do (no linked doctor with working hours).",
+      "serviceNoPrice": "Services with a price of 0. Is that right?",
+      "serviceNoDevice": "Services that need a device the clinic doesn't have.",
+      "branchNoRoom": "Branches without a treatment room: nothing can be booked there.",
+      "noOnline": "No service can be booked online yet."
     }
   }
 }

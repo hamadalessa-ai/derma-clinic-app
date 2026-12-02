@@ -12,6 +12,9 @@ import { CalendarBoard, type BoardColumn } from "@/components/clinic/calendar-bo
 import { withActor } from "@/lib/auth/db";
 import { can } from "@/lib/auth/permissions";
 import { actorOf, requirePermission } from "@/lib/auth/session";
+import { readiness } from "@/lib/setup/readiness";
+import { whatsappMode } from "@/lib/whatsapp/config";
+import { SetupNudge } from "@/components/clinic/setup-progress";
 import { getSettings } from "@/lib/booking/engine";
 import { addDays, dayRange, isDay, riyadhDay, weekDays } from "@/lib/booking/time";
 import { formatDualDate } from "@/lib/format";
@@ -165,11 +168,21 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         ? "bg-card text-foreground shadow-card"
         : "text-muted-foreground hover:text-foreground",
     );
+  // Clinic admins: "Finish setting up (6 of 10)" until the clinic is ready (live clinics only).
+  const setup =
+    !ctx.tenant.isDemo && can(ctx.roles, "setup:manage")
+      ? await withActor(actor, (tx) =>
+          readiness(tx, {
+            whatsappConfigured: whatsappMode({ ...ctx.tenant, status: "active" }) !== "off",
+          }),
+        )
+      : null;
   const doctorOptions = data.doctors.map((d) => ({ id: d.id, nameAr: d.nameAr, nameEn: d.nameEn }));
   const pre = data.preselect;
 
   return (
     <div className="flex flex-col gap-4">
+      {setup && <SetupNudge r={setup} />}
       <PageHeader
         title={view === "flow" ? t("todayTitle") : t("scheduleTitle")}
         subtitle={`${pick(locale, branch.nameAr, branch.nameEn)} · ${view === "week" ? t("weekOf", { date: formatDualDate(new Date(`${data.days[0]}T12:00:00+03:00`), locale, "medium") }) : formatDualDate(new Date(`${day}T12:00:00+03:00`), locale, "full")}`}

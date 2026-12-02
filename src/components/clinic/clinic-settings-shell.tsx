@@ -7,6 +7,10 @@ import { NavSelect } from "./nav-select";
 /** Every section of "Clinic settings", in five groups (one place for each thing). */
 export const CLINIC_SETTINGS_GROUPS = [
   {
+    key: "start",
+    items: [{ key: "start", href: "/setup/start" }],
+  },
+  {
     key: "clinic",
     items: [
       { key: "details", href: "/settings?tab=clinic" },
