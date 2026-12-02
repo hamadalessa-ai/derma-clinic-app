@@ -27,10 +27,11 @@ export default async function SetupPage({
   const tab: SetupTab = (TABS as readonly string[]).includes(sp.tab ?? "")
     ? (sp.tab as SetupTab)
     : "services";
-  const [data, catalog] = await withActor(actorOf(ctx), async (tx) => [
-    await loadSetup(tx),
-    tab === "services" ? await standardCatalog(tx) : [],
-  ] as const);
+  const [data, catalog] = await withActor(
+    actorOf(ctx),
+    async (tx) =>
+      [await loadSetup(tx), tab === "services" ? await standardCatalog(tx) : []] as const,
+  );
 
   return (
     <ClinicSettingsShell active={tab} isDemo={ctx.tenant.isDemo}>

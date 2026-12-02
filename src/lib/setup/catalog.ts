@@ -32,7 +32,9 @@ const TEMPLATE = () => clinicTemplate("both");
 
 /** The standard services this clinic doesn't have yet, by department. */
 export async function standardCatalog(tx: TenantTx): Promise<CatalogDepartment[]> {
-  const have = new Set((await tx.select({ code: services.code }).from(services)).map((r) => r.code));
+  const have = new Set(
+    (await tx.select({ code: services.code }).from(services)).map((r) => r.code),
+  );
   return TEMPLATE()
     .departments.map((d) => ({
       code: d.code,

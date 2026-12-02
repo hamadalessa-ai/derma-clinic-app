@@ -64,7 +64,9 @@ export function StandardServices({
         <div className="flex flex-col gap-4" data-testid="standard-list">
           {catalog.map((d) => (
             <section key={d.code} className="flex flex-col gap-1">
-              <h3 className="text-muted-foreground text-sm font-semibold">{L(d.nameAr, d.nameEn)}</h3>
+              <h3 className="text-muted-foreground text-sm font-semibold">
+                {L(d.nameAr, d.nameEn)}
+              </h3>
               <ul className="divide-y rounded-xl border">
                 {d.services.map((s) => {
                   const p = picks[s.code]!;

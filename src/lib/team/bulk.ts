@@ -47,7 +47,8 @@ export async function addMembers(
       if (inClinic.has(e)) problems.push({ row: i + 1, problem: "already_member" });
     });
   }
-  if (problems.length) return { status: "problems", problems: problems.sort((a, b) => a.row - b.row) };
+  if (problems.length)
+    return { status: "problems", problems: problems.sort((a, b) => a.row - b.row) };
 
   const added = [];
   for (const r of rows) {

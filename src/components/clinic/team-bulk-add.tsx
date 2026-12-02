@@ -40,7 +40,9 @@ export function TeamBulkAdd({ branches }: { branches: { id: string; name: string
 
   const save = () => {
     setProblems({});
-    const bad = filled.findIndex((r) => r.nameAr.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(r.email.trim()));
+    const bad = filled.findIndex(
+      (r) => r.nameAr.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(r.email.trim()),
+    );
     if (bad >= 0) {
       setError(t("bulkRowIncomplete", { row: rows.indexOf(filled[bad]!) + 1 }));
       return;
@@ -60,7 +62,8 @@ export function TeamBulkAdd({ branches }: { branches: { id: string; name: string
         if (res.status === "problems") {
           // Row numbers count the filled rows; map back to the rows on screen.
           const map: Record<number, string> = {};
-          for (const p of res.problems) map[rows.indexOf(filled[p.row - 1]!)] = t(`bulk_${p.problem}`);
+          for (const p of res.problems)
+            map[rows.indexOf(filled[p.row - 1]!)] = t(`bulk_${p.problem}`);
           setProblems(map);
           return;
         }
@@ -84,19 +87,28 @@ export function TeamBulkAdd({ branches }: { branches: { id: string; name: string
         <Users />
         {t("addSeveral")}
       </Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title={t("addSeveral")} closeLabel={t("close")}>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t("addSeveral")}
+        closeLabel={t("close")}
+      >
         {invites ? (
           <div className="flex flex-col gap-3" data-testid="team-bulk-done">
             <p className="text-sm">{t("bulkDone", { count: invites.length })}</p>
             <ul className="divide-y rounded-xl border">
               {invites.map((v, i) => (
                 <li key={i} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                  <span className="truncate font-medium">{ar ? v.nameAr : v.nameEn || v.nameAr}</span>
+                  <span className="truncate font-medium">
+                    {ar ? v.nameAr : v.nameEn || v.nameAr}
+                  </span>
                   {v.url ? (
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => navigator.clipboard?.writeText(v.url!).then(() => setCopied(i))}
+                      onClick={() =>
+                        navigator.clipboard?.writeText(v.url!).then(() => setCopied(i))
+                      }
                     >
                       {copied === i ? <Check /> : <Copy />}
                       {copied === i ? t("copied") : t("copyLink")}
@@ -160,7 +172,10 @@ export function TeamBulkAdd({ branches }: { branches: { id: string; name: string
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   {problems[i] ? (
-                    <span className="text-danger-foreground text-xs" data-testid={`bulk-problem-${i}`}>
+                    <span
+                      className="text-danger-foreground text-xs"
+                      data-testid={`bulk-problem-${i}`}
+                    >
                       {problems[i]}
                     </span>
                   ) : (
@@ -180,7 +195,11 @@ export function TeamBulkAdd({ branches }: { branches: { id: string; name: string
               </div>
             ))}
             {rows.length < 40 && (
-              <Button variant="ghost" className="self-start" onClick={() => setRows((all) => [...all, blank()])}>
+              <Button
+                variant="ghost"
+                className="self-start"
+                onClick={() => setRows((all) => [...all, blank()])}
+              >
                 <Plus />
                 {t("addRow")}
               </Button>
