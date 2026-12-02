@@ -2439,5 +2439,44 @@
       "branchNoRoom": "Branches without a treatment room: nothing can be booked there.",
       "noOnline": "No service can be booked online yet."
     }
+  },
+  "appointmentImport": {
+    "title": "Import upcoming appointments",
+    "subtitle": "Bring the bookings already made in your previous system, so nobody retypes them on moving day.",
+    "tabPatients": "1. Patients",
+    "tabAppointments": "2. Upcoming appointments",
+    "step1": "Import your patients first (tab 1): each booking must find its patient.",
+    "step2": "Export the upcoming bookings from your old system and save as \"CSV UTF-8\" in Excel. Arabic or English column titles both work.",
+    "step3": "Choose the file. We try every booking first, with the real working hours and rooms, and show the result. Nothing is booked until you press Import.",
+    "columns": "Needed: date, time, doctor, service, and the patient's mobile or file number. Optional: patient name (when a family shares a mobile), branch, note. Past dates are skipped.",
+    "template": "Download template",
+    "choose": "Choose a CSV file…",
+    "checking": "Trying every booking…",
+    "missingColumns": "The file is missing these columns: {columns}",
+    "summary": "{ready} of {total} bookings can be made.",
+    "problemsTitle": "{n, plural, one {# booking can't be made:} other {# bookings can't be made:}}",
+    "problemsHint": "Fix these in Excel (or book them by hand) and import the file again. Bookings already made are refused, never doubled.",
+    "line": "Row {line}",
+    "noMessages": "Patients get no confirmation message for imported bookings; the usual reminders still go out before each visit.",
+    "import": "{n, plural, one {Book # appointment} other {Book # appointments}}",
+    "done": "Done: {booked} appointments booked, {skipped} rows not booked.",
+    "toCalendar": "Open the calendar",
+    "col": {
+      "date": "date",
+      "time": "time",
+      "doctor": "doctor",
+      "service": "service",
+      "phone": "mobile or file number"
+    },
+    "problem": {
+      "bad_date": "date not understood (use 2027-01-31 or 31/01/2027)",
+      "bad_time": "time not understood (use 16:30 or 4:30 pm)",
+      "past": "in the past (skipped)",
+      "patient_not_found": "no patient with this mobile or file number (import patients first)",
+      "patient_ambiguous": "several patients share this mobile: add the patient's name or file number",
+      "unknown_doctor": "doctor not found (write the name as in your team list)",
+      "unknown_service": "service not found (write the name as in your services)",
+      "unknown_branch": "branch not found"
+    }
   }
 }

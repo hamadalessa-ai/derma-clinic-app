@@ -142,6 +142,8 @@ try {
   await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: BASE }]);
   await page.goto(`${BASE}/setup/start`, { waitUntil: "networkidle" });
   await page.screenshot({ path: "screenshots/setup-start-en.png", fullPage: true });
+  await page.goto(`${BASE}/patients/import?tab=appointments`, { waitUntil: "networkidle" });
+  await page.screenshot({ path: "screenshots/import-en-appointments.png", fullPage: true });
   await page.goto(`${BASE}/setup?tab=services`, { waitUntil: "networkidle" });
   await page.screenshot({ path: "screenshots/setup-en-services.png", fullPage: true });
   if (await page.getByTestId("standard-services").count()) {

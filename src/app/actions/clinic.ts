@@ -120,6 +120,7 @@ import {
 import { CLINIC_STATUSES } from "@/lib/tenant/status";
 import { addMember, inviteInfo, linkWebsiteDoctor, setActive, updateMember } from "@/lib/team/team";
 import { inviteToken } from "@/lib/team/invite";
+import { importAppointments } from "@/lib/booking/import-appointments";
 import { addMembers, MAX_BULK_MEMBERS } from "@/lib/team/bulk";
 import { addStandardServices } from "@/lib/setup/catalog";
 import {
@@ -2524,6 +2525,29 @@ export async function runImportAction(input: { csv: string }) {
     revalidatePath("/patients");
     return { imported: r.imported, packages: r.packages, skipped: r.skipped };
   });
+}
+
+/** Patients → Import → Upcoming appointments: check (books, then undoes) and import. */
+export async function appointmentImportAction(input: { csv: string; dryRun: boolean }) {
+  return staffAction(
+    "patients:import",
+    async (_ctx, actor) => {
+      const v = parse(csvInput.extend({ dryRun: z.boolean() }), input);
+      const r = await withActor(actor, (tx) =>
+        importAppointments(tx, actor, v.csv, { dryRun: v.dryRun }),
+      );
+      if (!v.dryRun) refreshScreens();
+      return {
+        booked: r.booked,
+        problems: r.problems.slice(0, 300),
+        problemCount: r.problems.length,
+        missingColumns: r.missingColumns,
+        total: r.total,
+      };
+    },
+    // Checking also works while the clinic is read-only; importing doesn't.
+    input?.dryRun === true ? PAUSED_OK : undefined,
+  );
 }
 
 // ─── Platform owner: a clinic's WhatsApp connection ─────────────────────────
