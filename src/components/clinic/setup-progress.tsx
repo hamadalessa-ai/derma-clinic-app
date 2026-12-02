@@ -56,8 +56,9 @@ export async function SetupProgress({ r }: { r: Readiness }) {
                 <Circle className="text-muted-foreground size-5 shrink-0" aria-hidden />
               )}
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-sm font-medium">
-                  {i + 1}. {t(`step.${s.key}.title`)}
+                <span className="flex items-baseline gap-2 text-sm font-medium">
+                  <span className="text-muted-foreground tabular-nums">{i + 1}</span>
+                  {t(`step.${s.key}.title`)}
                 </span>
                 <span className="text-muted-foreground text-xs">{t(`step.${s.key}.hint`)}</span>
               </span>
