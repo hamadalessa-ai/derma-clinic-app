@@ -367,6 +367,26 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
 
   clinic_admin: [
     {
+      id: "start",
+      titleAr: "البدء: تجهيز عيادة جديدة",
+      titleEn: "Getting started: a new clinic",
+      link: { href: "/setup/start", permission: "setup:manage" },
+      steps: [
+        s(
+          "«إعدادات العيادة ← البدء»: خطوات التجهيز بالترتيب، وكل خطوة تفتح الشاشة المناسبة.",
+          "Clinic settings → Getting started: the set-up steps in order; each one opens the right screen.",
+        ),
+        s(
+          "«قبل الافتتاح» يذكر ما يمنع الحجز بالاسم: طبيب بلا ساعات، خدمة بلا طبيب أو جهاز، فرع بلا غرفة. اضغط «إصلاح».",
+          "\"Before you open\" names what would stop a booking: a doctor without hours, a service without a doctor or device, a branch without a room. Tap Fix.",
+        ),
+        s(
+          "عند اكتمال كل الخطوات تظهر رسالة «عيادتك جاهزة للافتتاح»، ويختفي تذكير التجهيز من صفحة اليوم.",
+          "When every step is done you see \"Your clinic is ready to open\" and the set-up card leaves Today.",
+        ),
+      ],
+    },
+    {
       id: "setup",
       titleAr: "إعدادات العيادة",
       titleEn: "Clinic settings",
