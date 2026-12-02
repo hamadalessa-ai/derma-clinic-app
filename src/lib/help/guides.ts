@@ -381,6 +381,10 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
           '"Before you open" names what would stop a booking: a doctor without hours, a service without a doctor or device, a branch without a room. Tap Fix.',
         ),
         s(
+          "قادم من نظام آخر؟ «المرضى ← استيراد»: المرضى أولاً، ثم «المواعيد القادمة». نجرّب كل حجز قبل الحفظ، ولا تصل المرضى رسائل تأكيد.",
+          'Moving from another system? Patients → Import: patients first, then "Upcoming appointments". Every booking is tried before saving, and patients get no confirmation message.',
+        ),
+        s(
           "عند اكتمال كل الخطوات تظهر رسالة «عيادتك جاهزة للافتتاح»، ويختفي تذكير التجهيز من صفحة اليوم.",
           'When every step is done you see "Your clinic is ready to open" and the set-up card leaves Today.',
         ),
