@@ -64,16 +64,37 @@ describe("reading the file", () => {
 
   it("asks for the missing columns", async () => {
     const r = await withActor(admin, (tx) =>
-      importAppointments(tx, admin, "date,time\n2036-07-08,10:00", { dryRun: true, now: NOW }),
+      importAppointments(tx, admin, "date,time\n2036-07-08,10:00", {
+        dryRun: true,
+        now: NOW,
+        dateOrder: "dmy",
+      }),
     );
     expect(r.missingColumns).toEqual(["doctor", "service", "phone"]);
+  });
+});
+
+describe("dates that could be read two ways", () => {
+  it("asks instead of guessing, and reads month-first when told", async () => {
+    const file = await csv();
+    const asked = await withActor(admin, (tx) =>
+      importAppointments(tx, admin, file, { dryRun: true, now: NOW }),
+    );
+    expect(asked.dateQuestion).toEqual({ example: "08/07/2036" });
+    expect(asked.booked).toBe(0);
+    // Read as 7 August instead: that row then books on another day (still 2 bookable rows).
+    const us = await withActor(admin, (tx) =>
+      importAppointments(tx, admin, file, { dryRun: true, now: NOW, dateOrder: "mdy" }),
+    );
+    expect(us.dateQuestion).toBeUndefined();
+    expect(us.booked).toBe(2);
   });
 });
 
 describe("importing upcoming appointments", () => {
   it("check: books what can be booked, names the rest, then undoes everything", async () => {
     const r = await withActor(admin, async (tx) =>
-      importAppointments(tx, admin, await csv(), { dryRun: true, now: NOW }),
+      importAppointments(tx, admin, await csv(), { dryRun: true, now: NOW, dateOrder: "dmy" }),
     );
     expect(r.booked).toBe(2);
     expect(r.problems.map((p) => [p.line, p.problem])).toEqual([
@@ -90,7 +111,7 @@ describe("importing upcoming appointments", () => {
   it("import: the same two bookings, no confirmation sent; a second import doubles nothing", async () => {
     const file = await csv();
     const r = await withActor(admin, (tx) =>
-      importAppointments(tx, admin, file, { dryRun: false, now: NOW }),
+      importAppointments(tx, admin, file, { dryRun: false, now: NOW, dateOrder: "dmy" }),
     );
     expect(r.booked).toBe(2);
     const booked = await dayBookings();
@@ -113,7 +134,7 @@ describe("importing upcoming appointments", () => {
     expect(sent).toHaveLength(0);
 
     const again = await withActor(admin, (tx) =>
-      importAppointments(tx, admin, file, { dryRun: false, now: NOW }),
+      importAppointments(tx, admin, file, { dryRun: false, now: NOW, dateOrder: "dmy" }),
     );
     expect(again.booked).toBe(0);
     expect(await dayBookings()).toHaveLength(2);
@@ -122,7 +143,11 @@ describe("importing upcoming appointments", () => {
   it("is for the clinic admin only", async () => {
     await expect(
       withActor(reception, async (tx) =>
-        importAppointments(tx, reception, await csv(), { dryRun: true, now: NOW }),
+        importAppointments(tx, reception, await csv(), {
+          dryRun: true,
+          now: NOW,
+          dateOrder: "dmy",
+        }),
       ),
     ).rejects.toThrow();
   });

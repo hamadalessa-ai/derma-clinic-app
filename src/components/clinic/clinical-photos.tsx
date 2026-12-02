@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { shrinkForUpload } from "@/lib/files/shrink-image";
 import { useToast } from "@/components/ui/toast";
 import type { Locale } from "@/i18n/config";
 import { pick } from "@/lib/brand";
@@ -241,7 +242,7 @@ function AddPhotoDialog({
     try {
       for (const file of files) {
         const body = new FormData();
-        body.set("file", file);
+        body.set("file", await shrinkForUpload(file));
         body.set("patientId", patientId);
         if (appointmentId) body.set("appointmentId", appointmentId);
         body.set("area", area);

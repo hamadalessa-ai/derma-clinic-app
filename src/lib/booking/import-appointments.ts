@@ -16,7 +16,13 @@ import { audit } from "@/lib/audit";
 import type { Actor } from "@/lib/auth/db";
 import { assertCan } from "@/lib/auth/permissions";
 import { bookAppointment, BookingError, type BookingErrorCode } from "@/lib/booking/engine";
-import { isoDate, parseCsv } from "@/lib/patients/import";
+import {
+  ambiguousExample,
+  dateOrderOf,
+  isoDate,
+  parseCsv,
+  type DateOrder,
+} from "@/lib/patients/import";
 import { normalizeSaudiMobile, westernDigits } from "@/lib/phone";
 export { APPOINTMENT_TEMPLATE_CSV } from "./appointment-template";
 
@@ -47,6 +53,8 @@ export type AppointmentProblem =
   | BookingErrorCode;
 
 export interface AppointmentImportResult {
+  /** The file's dates could be read both ways (05/03/2027): ask, then run again with dateOrder. */
+  dateQuestion?: { example: string };
   booked: number;
   problems: { line: number; problem: AppointmentProblem; name: string }[];
   missingColumns: Col[];
@@ -91,7 +99,7 @@ export async function importAppointments(
   tx: TenantTx,
   actor: Actor,
   csv: string,
-  opts: { dryRun: boolean; now?: Date },
+  opts: { dryRun: boolean; now?: Date; dateOrder?: DateOrder },
 ): Promise<AppointmentImportResult> {
   assertCan(actor.roles, "patients:import");
   const now = opts.now ?? new Date();
@@ -109,6 +117,18 @@ export async function importAppointments(
   const missingColumns = required.filter((c) => cols[c] === undefined);
   if (cols.fileNumber === undefined && cols.phone === undefined) missingColumns.push("phone");
   if (missingColumns.length) return { booked: 0, problems: [], missingColumns, total: body.length };
+  const dateCells = body.map((r) => r[cols.date!] ?? "");
+  const found = dateOrderOf(dateCells);
+  if (found === "ask" && !opts.dateOrder) {
+    return {
+      booked: 0,
+      problems: [],
+      missingColumns: [],
+      total: body.length,
+      dateQuestion: { example: ambiguousExample(dateCells) ?? "" },
+    };
+  }
+  const order: DateOrder = found === "dmy" || found === "mdy" ? found : (opts.dateOrder ?? "dmy");
 
   const patientRows = await tx
     .select({
@@ -164,7 +184,7 @@ export async function importAppointments(
       const name = get(r, "patientName");
       const fail = (problem: AppointmentProblem) => problems.push({ line, problem, name });
 
-      const day = isoDate(get(r, "date"));
+      const day = isoDate(get(r, "date"), order);
       if (!day) {
         fail("bad_date");
         continue;
