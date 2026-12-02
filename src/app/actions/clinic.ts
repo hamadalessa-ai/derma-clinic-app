@@ -120,6 +120,8 @@ import {
 import { CLINIC_STATUSES } from "@/lib/tenant/status";
 import { addMember, inviteInfo, linkWebsiteDoctor, setActive, updateMember } from "@/lib/team/team";
 import { inviteToken } from "@/lib/team/invite";
+import { addMembers, MAX_BULK_MEMBERS } from "@/lib/team/bulk";
+import { addStandardServices } from "@/lib/setup/catalog";
 import {
   addCharge,
   addOrder,
@@ -1911,6 +1913,48 @@ export async function addTeamMemberAction(input: z.input<typeof addMemberInput>)
   });
 }
 
+/** Settings → Team → "Add several": the whole team at once; each new person gets a link. */
+export async function addTeamMembersAction(input: unknown) {
+  return staffAction("team:manage", async (_ctx, actor) => {
+    const v = parse(
+      z.object({
+        rows: z
+          .array(
+            z.object({
+              nameAr: z.string().trim().min(2).max(120),
+              nameEn: z.string().trim().max(120).nullish(),
+              email: z.string().trim().toLowerCase().email().max(200),
+              role: clinicRole,
+              branchId: uuid.nullable(),
+            }),
+          )
+          .min(1)
+          .max(MAX_BULK_MEMBERS),
+      }),
+      input,
+    );
+    const r = await withActor(actor, (tx) =>
+      addMembers(
+        tx,
+        actor,
+        v.rows.map((x) => ({ ...x, roles: [x.role] })),
+      ),
+    );
+    if (r.status === "problems") return r;
+    revalidatePath("/settings");
+    revalidatePath("/");
+    const base = await clinicUrl();
+    return {
+      status: "added" as const,
+      invites: r.added.map((a) => ({
+        nameAr: a.nameAr,
+        nameEn: a.nameEn,
+        url: a.needsPassword ? `${base}/invite/${inviteToken(actor.tenantId, a.userId)}` : null,
+      })),
+    };
+  });
+}
+
 export async function updateTeamMemberAction(
   input: { memberId: string } & z.input<z.ZodObject<typeof memberFields>>,
 ) {
@@ -2296,6 +2340,40 @@ export async function saveServiceAction(input: unknown) {
     );
     setupDone();
     return { id: row.id };
+  });
+}
+
+/** Clinic settings → Services → "From the standard list": add the ticked services at once. */
+export async function addStandardServicesAction(input: unknown) {
+  return staffAction("setup:manage", async (_ctx, actor) => {
+    const v = parse(
+      z.object({
+        picks: z
+          .array(
+            z.object({
+              code: z.string().regex(/^[a-z0-9_]{2,60}$/),
+              priceSar: z.number().min(0).max(1_000_000),
+              durationMinutes: z.number().int().min(5).max(480),
+            }),
+          )
+          .min(1)
+          .max(100),
+      }),
+      input,
+    );
+    const r = await withActor(actor, (tx) =>
+      addStandardServices(
+        tx,
+        actor,
+        v.picks.map((p) => ({
+          code: p.code,
+          priceHalalas: sarToHalalas(p.priceSar),
+          durationMinutes: p.durationMinutes,
+        })),
+      ),
+    );
+    setupDone();
+    return r;
   });
 }
 

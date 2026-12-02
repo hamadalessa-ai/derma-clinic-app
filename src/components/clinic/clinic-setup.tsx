@@ -25,10 +25,14 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { FormError, FormSuccess } from "./form-message";
 import { useAction } from "./use-action";
+import { StandardServices } from "./standard-services";
+import type { CatalogDepartment } from "@/lib/setup/catalog";
 
 // ─── Data the page passes in (plain values) ─────────────────────────────────
 
 export interface SetupData {
+  /** Standard services the clinic doesn't have yet (Services tab only). */
+  catalog?: CatalogDepartment[];
   branches: {
     id: string;
     nameAr: string;
@@ -232,11 +236,14 @@ function Toolbar({
   hint,
   onAdd,
   addLabel,
+  extra,
 }: {
   title: string;
   hint?: string;
   onAdd: () => void;
   addLabel: string;
+  /** A second, quieter action beside "Add" (e.g. "From the standard list"). */
+  extra?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -244,10 +251,13 @@ function Toolbar({
         <h2 className="text-lg font-semibold">{title}</h2>
         {hint && <p className="text-muted-foreground text-sm">{hint}</p>}
       </div>
-      <Button onClick={onAdd} data-testid="setup-add">
-        <Plus />
-        {addLabel}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        {extra}
+        <Button onClick={onAdd} data-testid="setup-add">
+          <Plus />
+          {addLabel}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -549,6 +559,7 @@ function Services({ data }: { data: SetupData }) {
     return d ? L(d.name, d.nameEn) : "";
   };
   const [q, setQ] = useState("");
+  const [stdMsg, setStdMsg] = useState<string | null>(null);
 
   return (
     <div className="flex flex-col gap-4">
@@ -557,7 +568,14 @@ function Services({ data }: { data: SetupData }) {
         hint={t("servicesHint")}
         addLabel={t("addService")}
         onAdd={() => setV(blank)}
+        extra={
+          <StandardServices
+            catalog={data.catalog ?? []}
+            onAdded={(count) => setStdMsg(t("stdAdded", { count }))}
+          />
+        }
       />
+      <FormSuccess message={stdMsg} />
       <FormSuccess message={msg} />
       {data.services.length > 8 && (
         <Input

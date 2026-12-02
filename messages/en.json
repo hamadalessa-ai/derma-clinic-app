@@ -1455,7 +1455,20 @@
     "linked": "Website updated",
     "former": "Former staff",
     "careTeam": "Works with these doctors (sees their day, prepares their notes):",
-    "noDoctors": "Add a doctor first."
+    "noDoctors": "Add a doctor first.",
+    "addSeveral": "Add several",
+    "bulkHint": "One row per person. Each gets their own invitation link to set a password. Empty rows are skipped.",
+    "role": "Role",
+    "removeRow": "Remove row",
+    "addRow": "Add a row",
+    "bulkSave": "Add {count} people",
+    "bulkRowIncomplete": "Row {row}: write the name (2+ letters) and a valid email.",
+    "bulk_duplicate_email": "This email is used twice in the list.",
+    "bulk_already_member": "Already in your team.",
+    "bulkDone": "{count} added. Send each person their link (WhatsApp or email):",
+    "copyLink": "Copy link",
+    "hasAccount": "Already has an account: signs in as usual",
+    "bulkLinksLater": "You can copy a link again any time from the team list."
   },
   "invite": {
     "title": "Welcome to {clinic}",
@@ -1835,7 +1848,18 @@
     "membershipTermsCopied": "Changes apply to new sales and renewals. Members keep the terms they bought.",
     "activeMembership": "On sale",
     "doctorCount": "{count} doctors",
-    "searchServices": "Search services"
+    "searchServices": "Search services",
+    "fromStandard": "From the standard list",
+    "fromStandardTitle": "Add from the standard list",
+    "fromStandardHint": "Tick the services your clinic offers and set your own price and duration. Their consent forms are added with them. You can edit everything later.",
+    "stdClose": "Close",
+    "stdPriceLabel": "Price (SAR)",
+    "stdMinutesLabel": "Duration (minutes)",
+    "stdSar": "SAR",
+    "stdMin": "min",
+    "chosenCount": "{count} chosen",
+    "addChosen": "Add {count} services",
+    "stdAdded": "{count} services added. Next: check which doctors do each one."
   },
   "patientImport": {
     "title": "Import patients",

@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { FormError, FormSuccess } from "./form-message";
 import { useAction } from "./use-action";
+import { TeamBulkAdd } from "./team-bulk-add";
 
 type Role = "clinic_admin" | "practitioner" | "receptionist" | "assistant";
 const ROLES: Role[] = ["clinic_admin", "practitioner", "receptionist", "assistant"];
@@ -77,10 +78,13 @@ export function TeamSettings({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground max-w-xl text-sm">{t("intro")}</p>
         {!adding && (
-          <Button onClick={() => setAdding(true)} data-testid="team-add">
-            <UserPlus />
-            {t("add")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <TeamBulkAdd branches={branches} />
+            <Button onClick={() => setAdding(true)} data-testid="team-add">
+              <UserPlus />
+              {t("add")}
+            </Button>
+          </div>
         )}
       </div>
 

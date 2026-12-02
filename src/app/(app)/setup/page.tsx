@@ -3,6 +3,7 @@ import { ClinicSettingsShell } from "@/components/clinic/clinic-settings-shell";
 import { withActor } from "@/lib/auth/db";
 import { actorOf, requirePermission } from "@/lib/auth/session";
 import { loadSetup } from "@/lib/setup/admin";
+import { standardCatalog } from "@/lib/setup/catalog";
 
 const TABS = [
   "branches",
@@ -26,7 +27,11 @@ export default async function SetupPage({
   const tab: SetupTab = (TABS as readonly string[]).includes(sp.tab ?? "")
     ? (sp.tab as SetupTab)
     : "services";
-  const data = await withActor(actorOf(ctx), (tx) => loadSetup(tx));
+  const [data, catalog] = await withActor(
+    actorOf(ctx),
+    async (tx) =>
+      [await loadSetup(tx), tab === "services" ? await standardCatalog(tx) : []] as const,
+  );
 
   return (
     <ClinicSettingsShell active={tab} isDemo={ctx.tenant.isDemo}>
@@ -44,6 +49,7 @@ export default async function SetupPage({
             billingItems: data.billingItems,
             consents: data.consents,
             doctors: data.doctors,
+            catalog,
           }}
         />
       </div>

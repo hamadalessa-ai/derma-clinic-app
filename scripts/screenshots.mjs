@@ -144,6 +144,12 @@ try {
   await page.screenshot({ path: "screenshots/setup-start-en.png", fullPage: true });
   await page.goto(`${BASE}/setup?tab=services`, { waitUntil: "networkidle" });
   await page.screenshot({ path: "screenshots/setup-en-services.png", fullPage: true });
+  if (await page.getByTestId("standard-services").count()) {
+    await page.getByTestId("standard-services").click();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: "screenshots/setup-en-standard-list.png" });
+    await page.keyboard.press("Escape");
+  }
   await page.getByTestId("setup-edit").first().click();
   await page.waitForTimeout(600);
   await page.screenshot({ path: "screenshots/setup-en-service-dialog.png" });
@@ -156,6 +162,10 @@ try {
   await page.screenshot({ path: "screenshots/settings-en-subscription.png", fullPage: true });
   await page.goto(`${BASE}/settings?tab=team`, { waitUntil: "networkidle" });
   await page.screenshot({ path: "screenshots/team-en-desktop.png", fullPage: true });
+  await page.getByTestId("team-bulk").click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "screenshots/team-en-bulk.png" });
+  await page.keyboard.press("Escape");
   // Allow platform support for 4 hours (view only).
   await page.getByTestId("support-grant").click();
   await page.getByTestId("support-end").waitFor({ timeout: 15000 });
