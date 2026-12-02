@@ -43,7 +43,7 @@ export function AppointmentImport() {
     URL.revokeObjectURL(url);
   };
 
-  const Problems = ({ r }: { r: Result }) =>
+  const problemList = (r: Result) =>
     r.problemCount > 0 ? (
       <div className="flex flex-col gap-1">
         <p>{t("problemsTitle", { n: r.problemCount })}</p>
@@ -124,7 +124,7 @@ export function AppointmentImport() {
                 <p className="font-semibold">
                   {t("summary", { ready: result.booked, total: result.total })}
                 </p>
-                <Problems r={result} />
+                {problemList(result)}
                 <p className="text-muted-foreground text-xs">{t("noMessages")}</p>
                 <Button
                   className="self-start"
@@ -159,7 +159,7 @@ export function AppointmentImport() {
               </Link>
             </span>
           </Notice>
-          <Problems r={done} />
+          {problemList(done)}
         </>
       )}
     </div>
