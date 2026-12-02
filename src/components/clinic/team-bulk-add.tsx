@@ -211,7 +211,7 @@ export function TeamBulkAdd({ branches }: { branches: { id: string; name: string
               disabled={!filled.length}
               data-testid="team-bulk-save"
             >
-              {t("bulkSave", { count: filled.length })}
+              {filled.length ? t("bulkSave", { count: filled.length }) : t("addSeveral")}
             </Button>
           </div>
         )}

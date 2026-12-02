@@ -140,7 +140,7 @@ export function StandardServices({
               )
             }
           >
-            {t("addChosen", { count: chosen.length })}
+            {chosen.length ? t("addChosen", { count: chosen.length }) : t("fromStandard")}
           </Button>
         </div>
       </Dialog>
