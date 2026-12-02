@@ -75,7 +75,7 @@ describe("Before you open", () => {
     )[0]!.en;
     expect(en(r, "serviceNoDevice")).toContain(name);
     expect(en(r, "serviceNoPrice")).toContain(name);
-    expect(en(r, "branchNoRoom")).toEqual(["Jeddah"]);
+    expect(en(r, "branchNoRoom")).toEqual(["Jeddah Branch"]);
     expect(r.ready).toBe(false);
   });
 
