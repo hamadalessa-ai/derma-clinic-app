@@ -64,7 +64,11 @@ describe("reading the file", () => {
 
   it("asks for the missing columns", async () => {
     const r = await withActor(admin, (tx) =>
-      importAppointments(tx, admin, "date,time\n2036-07-08,10:00", { dryRun: true, now: NOW, dateOrder: "dmy" }),
+      importAppointments(tx, admin, "date,time\n2036-07-08,10:00", {
+        dryRun: true,
+        now: NOW,
+        dateOrder: "dmy",
+      }),
     );
     expect(r.missingColumns).toEqual(["doctor", "service", "phone"]);
   });
@@ -139,7 +143,11 @@ describe("importing upcoming appointments", () => {
   it("is for the clinic admin only", async () => {
     await expect(
       withActor(reception, async (tx) =>
-        importAppointments(tx, reception, await csv(), { dryRun: true, now: NOW, dateOrder: "dmy" }),
+        importAppointments(tx, reception, await csv(), {
+          dryRun: true,
+          now: NOW,
+          dateOrder: "dmy",
+        }),
       ),
     ).rejects.toThrow();
   });

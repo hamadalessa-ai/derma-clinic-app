@@ -32,10 +32,22 @@ export function DateOrderQuestion({
     <Notice tone="warning" className="flex flex-col gap-3" data-testid="date-order-question">
       <span>{t("question", { example })}</span>
       <span className="flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" disabled={pending} onClick={() => onPick("dmy")} data-testid="date-order-dmy">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={pending}
+          onClick={() => onPick("dmy")}
+          data-testid="date-order-dmy"
+        >
           {m ? label(a, b, y) : t("dayFirst")}
         </Button>
-        <Button size="sm" variant="outline" disabled={pending} onClick={() => onPick("mdy")} data-testid="date-order-mdy">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={pending}
+          onClick={() => onPick("mdy")}
+          data-testid="date-order-mdy"
+        >
           {m ? label(b, a, y) : t("monthFirst")}
         </Button>
       </span>
