@@ -65,9 +65,14 @@ describe("Before you open", () => {
         .where(and(eq(rooms.branchId, JEDDAH), eq(rooms.isVirtual, false)));
       return check(tx);
     });
-    const name = (await withActor(admin, (tx) =>
-      tx.select({ en: services.nameEn }).from(services).where(eq(services.id, service("consultation"))),
-    ))[0]!.en;
+    const name = (
+      await withActor(admin, (tx) =>
+        tx
+          .select({ en: services.nameEn })
+          .from(services)
+          .where(eq(services.id, service("consultation"))),
+      )
+    )[0]!.en;
     expect(en(r, "serviceNoDevice")).toContain(name);
     expect(en(r, "serviceNoPrice")).toContain(name);
     expect(en(r, "branchNoRoom")).toEqual(["Jeddah"]);
@@ -105,7 +110,13 @@ describe("a brand-new clinic", () => {
       },
     );
     const [m] = await withActor(
-      { tenantId: c.tenantId, userId: c.adminUserId, roles: ["clinic_admin"], memberId: null, restrictedBranchId: null },
+      {
+        tenantId: c.tenantId,
+        userId: c.adminUserId,
+        roles: ["clinic_admin"],
+        memberId: null,
+        restrictedBranchId: null,
+      },
       (tx) => tx.select({ id: tenantMembers.id }).from(tenantMembers),
     );
     const newAdmin: Actor = {

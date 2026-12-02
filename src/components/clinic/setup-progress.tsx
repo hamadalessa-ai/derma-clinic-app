@@ -1,16 +1,18 @@
 import Link from "next/link";
-import { CheckCircle2, ChevronLeft, ChevronRight, Circle, CircleAlert, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Circle,
+  CircleAlert,
+  XCircle,
+} from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Card, CardContent } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { pick } from "@/lib/brand";
 import type { Locale } from "@/i18n/config";
-import {
-  PROBLEM_HREF,
-  PROBLEM_LEVEL,
-  STEP_HREF,
-  type Readiness,
-} from "@/lib/setup/readiness";
+import { PROBLEM_HREF, PROBLEM_LEVEL, STEP_HREF, type Readiness } from "@/lib/setup/readiness";
 
 function Bar({ done, total }: { done: number; total: number }) {
   return (
@@ -79,13 +81,19 @@ export async function SetupProgress({ r }: { r: Readiness }) {
               const Icon = block ? XCircle : CircleAlert;
               const names = p.items.map((x) => pick(locale, x.ar, x.en));
               return (
-                <div key={p.kind} className="flex items-start gap-3 py-3" data-testid={`problem-${p.kind}`}>
+                <div
+                  key={p.kind}
+                  className="flex items-start gap-3 py-3"
+                  data-testid={`problem-${p.kind}`}
+                >
                   <Icon
                     className={`mt-0.5 size-5 shrink-0 ${block ? "text-danger-foreground" : "text-warning-foreground"}`}
                     aria-hidden
                   />
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="text-sm font-medium">{t(`problem.${p.kind}`, { count: names.length })}</span>
+                    <span className="text-sm font-medium">
+                      {t(`problem.${p.kind}`, { count: names.length })}
+                    </span>
                     {names.length > 0 && (
                       <span className="text-muted-foreground text-xs">
                         {names.slice(0, 8).join("، ")}
@@ -93,7 +101,10 @@ export async function SetupProgress({ r }: { r: Readiness }) {
                       </span>
                     )}
                   </div>
-                  <Link href={PROBLEM_HREF[p.kind]} className="text-brand-strong shrink-0 text-sm font-medium underline">
+                  <Link
+                    href={PROBLEM_HREF[p.kind]}
+                    className="text-brand-strong shrink-0 text-sm font-medium underline"
+                  >
                     {t("fix")}
                   </Link>
                 </div>
