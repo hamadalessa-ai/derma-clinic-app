@@ -198,6 +198,8 @@ describe("checkout", () => {
     // so changing it doesn't always change the signature).
     const dot = token.lastIndexOf(".");
     const flipped = token[dot + 1] === "A" ? "B" : "A";
-    expect(parseCareToken(DERMA, token.slice(0, dot + 1) + flipped + token.slice(dot + 2))).toBeNull();
+    expect(
+      parseCareToken(DERMA, token.slice(0, dot + 1) + flipped + token.slice(dot + 2)),
+    ).toBeNull();
   });
 });
