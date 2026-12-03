@@ -24,7 +24,7 @@ export function VatSettings({ vat }: { vat: { mode: Mode; percent: number } }) {
   const valid = Number.isInteger(p) && p >= 0 && p <= 30;
   return (
     <Card data-testid="vat-settings">
-      <CardContent className="flex flex-col gap-3 pt-5">
+      <CardContent className="flex flex-col gap-3 p-5">
         <div>
           <h2 className="text-base font-semibold">{t("title")}</h2>
           <p className="text-muted-foreground text-sm">{t("hint")}</p>
