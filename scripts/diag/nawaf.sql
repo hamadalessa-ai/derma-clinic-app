@@ -1,0 +1,14 @@
+-- Read-only: why does Dr. Nawaf (demo dentist) show no free online times? Demo data only.
+\pset footer off
+select 'member' k, m.id, m.branch_id, m.deactivated_at, m.roles from tenant_members m join users u on u.id=m.user_id where u.email='dr.nawaf@derma.demo';
+select 'schedules' k, weekday, start_time, end_time, break_start, break_end, b.name_en from staff_schedules s join branches b on b.id=s.branch_id where s.member_id=(select m.id from tenant_members m join users u on u.id=m.user_id where u.email='dr.nawaf@derma.demo') order by weekday;
+select 'exceptions' k, day, kind, start_time, end_time from schedule_exceptions where member_id=(select m.id from tenant_members m join users u on u.id=m.user_id where u.email='dr.nawaf@derma.demo') and day >= current_date order by day limit 20;
+select 'blocks' k, starts_at, ends_at, reason from time_blocks where practitioner_id=(select m.id from tenant_members m join users u on u.id=m.user_id where u.email='dr.nawaf@derma.demo') and ends_at > now() order by starts_at limit 20;
+select 'reservations_ahead' k, resource_kind, (appointment_id is not null) appt, count(*), min(lower(during)), max(upper(during)) from reservations where resource_id=(select m.id from tenant_members m join users u on u.id=m.user_id where u.email='dr.nawaf@derma.demo') and upper(during) > now() group by 2,3;
+select 'appts_ahead' k, status, count(*) from appointments where practitioner_id=(select m.id from tenant_members m join users u on u.id=m.user_id where u.email='dr.nawaf@derma.demo') and starts_at > now() group by status;
+select 'dental_rooms' k, r.name_en, r.is_active, r.is_virtual, d.code dept, b.name_en branch from rooms r join branches b on b.id=r.branch_id left join departments d on d.id=r.department_id join tenants t on t.id=r.tenant_id where t.slug='derma' order by b.name_en;
+select 'dental_services' k, s.code, s.online_bookable, s.is_active, s.required_device_type, d.code dept, d.is_active dept_active from services s join departments d on d.id=s.department_id join tenants t on t.id=s.tenant_id where t.slug='derma' and d.code='dental';
+select 'service_doctors' k, s.code, count(sp.member_id) from services s join tenants t on t.id=s.tenant_id left join service_practitioners sp on sp.service_id=s.id where t.slug='derma' and s.code like 'dental%' group by s.code;
+select 'devices' k, device_type, is_active, b.name_en from devices v join branches b on b.id=v.branch_id join tenants t on t.id=v.tenant_id where t.slug='derma';
+select 'holidays' k, day, name_en from branch_holidays h join tenants t on t.id=h.tenant_id where t.slug='derma' and day >= current_date order by day limit 10;
+select 'settings' k, online_booking_enabled, online_horizon_days, online_min_notice_minutes, slot_minutes, demo_anchor_day from tenant_settings ts join tenants t on t.id=ts.tenant_id where t.slug='derma';

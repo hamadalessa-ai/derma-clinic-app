@@ -1,0 +1,16 @@
+# Temporary read-only diagnosis of the demo database (fake data only). Removed after use.
+name: Diag Nawaf
+on:
+  push:
+    branches: ["claude/diag-nawaf"]
+permissions: {}
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          URL: ${{ secrets.SUPABASE_ADMIN_URL }}
+        run: |
+          sudo apt-get install -y -qq postgresql-client > /dev/null
+          psql "$URL" -v ON_ERROR_STOP=0 -c "set default_transaction_read_only = on" -f scripts/diag/nawaf.sql
