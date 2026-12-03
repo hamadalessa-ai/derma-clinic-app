@@ -170,12 +170,12 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
           "Open WhatsApp. Chats that need a reply come first.",
         ),
         s(
-          "موظف الاستقبال الذكي يجيب عن المواعيد والأسعار. أي سؤال طبي يُحوَّل إليكم مباشرة.",
-          "The AI receptionist answers bookings and prices. Any medical question is handed to you straight away.",
+          "الرد التلقائي يجيب عن المواعيد والأسعار. أي سؤال طبي يُحوَّل إليكم مباشرة.",
+          "Auto-reply answers bookings and prices. Any medical question is handed to you straight away.",
         ),
         s(
-          "عندما تردّون في محادثة يتوقف الذكاء الاصطناعي فيها حتى تعيدوه.",
-          "Once you reply in a chat, the AI stays quiet there until you hand it back.",
+          "عندما تردّون في محادثة يتوقف الرد التلقائي فيها حتى تعيدوه.",
+          "Once you reply in a chat, auto-reply stays quiet there until you hand it back.",
         ),
       ],
     },
@@ -205,7 +205,7 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
       steps: [
         s(
           "اكتبي الملاحظة (أو استخدمي الإملاء الصوتي إن كان مفعّلاً). تُحفظ باسم الطبيب ويُكتب أنها أُدخلت بواسطتك.",
-          "Write the note (or dictate, if the AI scribe is on). It is saved in the doctor's name, marked as entered by you.",
+          "Write the note (or dictate, if the writing assistant is on). It is saved in the doctor's name, marked as entered by you.",
         ),
         s(
           "أضيفي الأدوية وخطة العلاج ورموز الفاتورة من قائمة الأسعار.",
@@ -261,8 +261,8 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
       titleEn: "The visit: note, orders, post",
       steps: [
         s(
-          "اضغط «بدء الزيارة». اكتب الملاحظة أو أملِها: الذكاء الاصطناعي يكتب مسودة بالإنجليزية فقط، ولا يضيف تشخيصاً أو جرعات من عنده، ولا يوقّع أبداً. قبل النشر ضع علامة «راجعت مسودة الذكاء الاصطناعي».",
-          'Press Start visit. Type or dictate the note: the AI only writes an English draft, adds no diagnosis or doses of its own, and never signs. Before posting, tick "I\'ve checked the AI draft".',
+          "اضغط «بدء الزيارة». اكتب الملاحظة أو أملِها: المساعد الكتابي يكتب مسودة بالإنجليزية فقط، ولا يضيف تشخيصاً أو جرعات من عنده، ولا يوقّع أبداً. قبل النشر ضع علامة «راجعت المسودة».",
+          'Press Start visit. Type or dictate the note: the writing assistant only writes an English draft, adds no diagnosis or doses of its own, and never signs. Before posting, tick "I\'ve checked the draft".',
         ),
         s(
           "أضف الأدوية وخطة العلاج (عدد الجلسات وكل كم أسبوع) ورموز الفاتورة.",
@@ -440,8 +440,8 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
     },
     {
       id: "whatsapp",
-      titleAr: "واتساب والذكاء الاصطناعي",
-      titleEn: "WhatsApp and AI",
+      titleAr: "واتساب",
+      titleEn: "WhatsApp",
       link: { href: "/settings/whatsapp", permission: "settings:manage" },
       steps: [
         s(
@@ -449,8 +449,8 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
           "Choose the automatic messages: confirmation, reminder, pre-visit, after-care, no-show, recall. Nothing is sent between 10 pm and 8 am.",
         ),
         s(
-          "من نفس الصفحة شغّل أو أوقف موظف الاستقبال الذكي. الإملاء الصوتي للأطباء من إعدادات العيادة ← بيانات العيادة.",
-          "On the same page switch the AI receptionist on or off. The doctors' AI scribe is in Clinic settings → Clinic details.",
+          "من نفس الصفحة شغّل أو أوقف الرد التلقائي. المساعد الكتابي للأطباء من إعدادات العيادة ← بيانات العيادة.",
+          "On the same page switch auto-reply on or off. The doctors' writing assistant is in Clinic settings → Clinic details.",
         ),
       ],
     },

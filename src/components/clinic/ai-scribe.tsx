@@ -262,7 +262,6 @@ export function AiScribe({
       )}
       <FormError message={error} />
       <FormSuccess message={msg} />
-      <p className="text-muted-foreground text-xs">{t("privacy")}</p>
     </div>
   );
 }

@@ -127,7 +127,6 @@ export function AiReceptionistSettings({
       <p className="text-muted-foreground text-sm" data-testid="ai-used">
         {t("usedToday", { used: usedToday, limit: initialLimit })}
       </p>
-      <p className="text-muted-foreground text-xs">{t("privacy")}</p>
       <FormError message={error} />
       <FormSuccess message={msg} />
     </div>
