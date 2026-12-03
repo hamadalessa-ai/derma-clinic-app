@@ -265,7 +265,8 @@ function MemberRow({
               () =>
                 updateTeamMemberAction({
                   memberId: m.id,
-                  roles,
+                  // An old "assistant" (nurse) role is dropped when saving.
+                  roles: roles.filter((r): r is Exclude<Role, "assistant"> => r !== "assistant"),
                   branchId: branchId || null,
                   gender: m.gender,
                   titleAr: m.titleAr,
@@ -334,7 +335,7 @@ function AddMember({
               nameAr: v.nameAr,
               nameEn: v.nameEn || null,
               email: v.email,
-              roles,
+              roles: roles.filter((r): r is Exclude<Role, "assistant"> => r !== "assistant"),
               branchId: v.branchId || null,
               gender: v.gender || null,
               titleAr: v.titleAr || null,
