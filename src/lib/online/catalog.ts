@@ -6,6 +6,7 @@ import {
   departments,
   rooms,
   scheduleExceptions,
+  servicePractitioners,
   services,
   staffSchedules,
   tenantMembers,
@@ -63,6 +64,13 @@ export async function loadBookingCatalog(tx: TenantTx) {
     .innerJoin(users, eq(users.id, tenantMembers.userId))
     .where(isNull(tenantMembers.deactivatedAt))
     .orderBy(asc(tenantMembers.createdAt));
+
+  // Which doctors may do each service (no rows = any doctor).
+  const links = await tx
+    .select({ serviceId: servicePractitioners.serviceId, memberId: servicePractitioners.memberId })
+    .from(servicePractitioners);
+  const doctorsOf = new Map<string, string[]>();
+  for (const l of links) doctorsOf.set(l.serviceId, [...(doctorsOf.get(l.serviceId) ?? []), l.memberId]);
 
   // Which weekdays each branch has a doctor working, and holidays — closed days are greyed out.
   const schedules = await tx
@@ -141,6 +149,8 @@ export async function loadBookingCatalog(tx: TenantTx) {
         durationMinutes: s.durationMinutes,
         isVirtual: s.isVirtual,
         priceHalalas: settings.showPricesOnline ? s.priceHalalas : null,
+        /** The doctors who do this service; null = any doctor. */
+        doctorIds: doctorsOf.get(s.id) ?? null,
       })),
     })),
     doctors: doctorRows
