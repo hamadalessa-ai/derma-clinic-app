@@ -201,7 +201,9 @@ test.describe("reschedule request (clinic setting OFF)", () => {
     await dialog.getByLabel(/السبب/).fill("مؤتمر طبي");
     await dialog.getByRole("button", { name: "حفظ" }).click();
     // Success shows as a toast (outside the dialog).
-    await expect(doctor.getByRole("status").filter({ hasText: "تم إرسال طلب التغيير" })).toBeVisible();
+    await expect(
+      doctor.getByRole("status").filter({ hasText: "تم إرسال طلب التغيير" }),
+    ).toBeVisible();
 
     const reception = await newSession(browser, "reception.riyadh1@derma.demo", false);
     await reception.goto("/requests");

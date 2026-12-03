@@ -23,8 +23,7 @@ function demoId(key: string) {
 const NAWAF = demoId("derma:member:derma-dr-nawaf");
 
 let seq = 0;
-const freshPhone = () =>
-  `0597${String((Date.now() + seq++ * 7919) % 1_000_000).padStart(6, "0")}`;
+const freshPhone = () => `0597${String((Date.now() + seq++ * 7919) % 1_000_000).padStart(6, "0")}`;
 
 async function en(browser: Browser, viewport = { width: 1280, height: 900 }) {
   const ctx = await browser.newContext({ viewport, timezoneId: "Asia/Riyadh" });
@@ -77,7 +76,10 @@ test.describe("journeys (desktop)", () => {
     const step = page.getByTestId("step-service");
     // Only the dentist's services are offered.
     await expect(step.getByRole("button", { name: /Botox/ })).toHaveCount(0);
-    await step.getByRole("button", { name: /Dental|consultation/i }).first().click();
+    await step
+      .getByRole("button", { name: /Dental|consultation/i })
+      .first()
+      .click();
     // The dentist is already chosen (or the only doctor offered).
     const doctorStep = page.getByTestId("step-doctor");
     if (await doctorStep.getByRole("button", { name: /Nawaf/ }).count()) {
@@ -127,7 +129,9 @@ test.describe("journeys (desktop)", () => {
     await expect(desk.getByTestId("flow-column").first()).toBeVisible();
     if (!(await expected.count())) test.skip(true, "no expected patient on the demo board today");
     await expected.getByTestId("flow-check-in").click();
-    const waiting = desk.locator("[data-testid=flow-column][data-stage=waiting] [data-testid=flow-card]");
+    const waiting = desk.locator(
+      "[data-testid=flow-column][data-stage=waiting] [data-testid=flow-card]",
+    );
     await expect(waiting.first()).toBeVisible();
     const call = waiting.first().getByTestId("call-in");
     if (await call.count()) {
