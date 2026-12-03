@@ -19,7 +19,8 @@ import { FormError, FormSuccess } from "./form-message";
 import { useAction } from "./use-action";
 import { TeamBulkAdd } from "./team-bulk-add";
 
-type Role = "clinic_admin" | "practitioner" | "receptionist";
+// "assistant" (nurse) can still be in old data; it is never offered (nurses were removed).
+type Role = "clinic_admin" | "practitioner" | "receptionist" | "assistant";
 const ROLES: Role[] = ["clinic_admin", "practitioner", "receptionist"];
 
 export interface TeamMember {

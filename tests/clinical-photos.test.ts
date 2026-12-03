@@ -81,7 +81,7 @@ describe("adding and comparing photos", () => {
     expect(
       await code(
         withActor(drSara, (tx) =>
-          addPhoto(tx, {
+          addPhoto(tx, drSara, {
             patientId: patient(FILE),
             fileId: f.id,
             area: "elbow",
@@ -94,7 +94,7 @@ describe("adding and comparing photos", () => {
     expect(
       await code(
         withActor(drSara, (tx) =>
-          addPhoto(tx, {
+          addPhoto(tx, drSara, {
             patientId: patient(FILE),
             fileId: sig.id,
             area: "face",

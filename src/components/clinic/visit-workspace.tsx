@@ -201,7 +201,6 @@ export function VisitWorkspace({
             )}
           </p>
           <Button
-            variant={readyFirst ? "outline" : "default"}
             disabled={!body.trim() || (aiUsed && !reviewed)}
             loading={post.pending}
             data-testid="post-visit"
@@ -218,7 +217,7 @@ export function VisitWorkspace({
             {t("post")}
           </Button>
         </div>
-        <FormError message={post.error ?? ready.error} />
+        <FormError message={post.error} />
       </div>
     </div>
   );

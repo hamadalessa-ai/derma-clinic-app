@@ -106,7 +106,7 @@ describe("selling, a visit, the discount, renewing", () => {
     expect(
       await code(
         withActor(drSara, (tx) =>
-          sellMembership(tx, { patientId: patient(FILE), planId }, SOLD_ON),
+          sellMembership(tx, drSara, { patientId: patient(FILE), planId }, SOLD_ON),
         ),
       ),
     ).toBe("not_allowed");

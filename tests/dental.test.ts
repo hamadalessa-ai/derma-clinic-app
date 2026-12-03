@@ -81,7 +81,7 @@ describe("dental chart", () => {
 
   it("records a change as a new row; never edited", async () => {
     const e = await withActor(drNawaf, (tx) =>
-      recordTooth(tx, {
+      recordTooth(tx, drNawaf, {
         patientId: patient("D-0016"),
         tooth: 24,
         condition: "caries",
