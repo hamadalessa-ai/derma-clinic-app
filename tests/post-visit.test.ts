@@ -80,9 +80,7 @@ describe("post visit", () => {
     const spf = await withActor(drSara, (tx) =>
       addCharge(tx, { appointmentId: a.id, billingItemId: SPF, quantity: 1 }),
     );
-    await withActor(drSara, (tx) =>
-      removeCharge(tx, { appointmentId: a.id, chargeId: spf.id }),
-    );
+    await withActor(drSara, (tx) => removeCharge(tx, { appointmentId: a.id, chargeId: spf.id }));
     // Another clinic's item is never usable.
     expect(
       await code(

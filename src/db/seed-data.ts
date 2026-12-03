@@ -446,7 +446,6 @@ const doctor = (
   titleEn: "Dermatologist",
 });
 
-
 const reception = (
   key: string,
   email: string,

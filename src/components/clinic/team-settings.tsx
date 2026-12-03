@@ -123,7 +123,7 @@ export function TeamSettings({
                 self={false}
                 branches={branches}
                 websiteDoctors={websiteDoctors}
-                    onInvite={setInvite}
+                onInvite={setInvite}
                 nm={nm}
                 tr={tr}
               />
