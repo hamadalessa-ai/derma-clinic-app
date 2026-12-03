@@ -837,6 +837,10 @@ export const tenantSettings = pgTable("tenant_settings", {
   site: jsonb("site").$type<SiteContent>().notNull().default({}),
   /** When Meta last verified our webhook (WhatsApp status page). */
   whatsappWebhookVerifiedAt: timestamp("whatsapp_webhook_verified_at", { withTimezone: true }),
+  /** VAT at checkout: "none", "included" (prices already include it) or "added" (on top). */
+  vatMode: text("vat_mode").$type<"none" | "included" | "added">().notNull().default("none"),
+  /** The VAT rate in percent (Saudi Arabia: 15). */
+  vatPercent: smallint("vat_percent").notNull().default(15),
   updatedAt: updatedAt(),
 });
 
@@ -1517,6 +1521,14 @@ export const visitCheckouts = pgTable(
     dueHalalas: integer("due_halalas").notNull(),
     /** Membership discount already taken off due_halalas. */
     discountHalalas: integer("discount_halalas").notNull().default(0),
+    /** Reception's own discount (after the membership discount), also taken off due_halalas. */
+    manualDiscountHalalas: integer("manual_discount_halalas").notNull().default(0),
+    /** Why the manual discount was given (required with one). */
+    discountReason: text("discount_reason"),
+    /** VAT in due_halalas: on top ("added") or the part already in the prices ("included"). */
+    vatHalalas: integer("vat_halalas").notNull().default(0),
+    /** The VAT mode at checkout time (copied from the clinic's settings). */
+    vatMode: text("vat_mode").$type<"none" | "included" | "added">().notNull().default("none"),
     paidHalalas: integer("paid_halalas").notNull(),
     method: paymentMethod("method"),
     invoiceNumber: text("invoice_number"),
@@ -1531,6 +1543,10 @@ export const visitCheckouts = pgTable(
     check(
       "visit_checkouts_amounts",
       sql`${t.dueHalalas} >= 0 and ${t.discountHalalas} >= 0 and ${t.paidHalalas} >= 0 and (${t.paidHalalas} = 0 or ${t.method} is not null)`,
+    ),
+    check(
+      "visit_checkouts_manual_discount",
+      sql`${t.manualDiscountHalalas} >= 0 and ${t.vatHalalas} >= 0 and (${t.manualDiscountHalalas} = 0 or length(trim(${t.discountReason})) >= 2) and ${t.vatMode} in ('none', 'included', 'added')`,
     ),
     foreignKey({
       name: "visit_checkouts_appointment_fk",

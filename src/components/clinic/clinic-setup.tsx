@@ -26,11 +26,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormError, FormSuccess } from "./form-message";
 import { useAction } from "./use-action";
 import { StandardServices } from "./standard-services";
+import { VatSettings } from "./vat-settings";
 import type { CatalogDepartment } from "@/lib/setup/catalog";
 
 // ─── Data the page passes in (plain values) ─────────────────────────────────
 
 export interface SetupData {
+  /** The clinic's VAT setting (Price list tab only). */
+  vat?: { mode: "none" | "included" | "added"; percent: number };
   /** Standard services the clinic doesn't have yet (Services tab only). */
   catalog?: CatalogDepartment[];
   branches: {
@@ -1592,6 +1595,7 @@ function Prices({ data }: { data: SetupData }) {
   const [v, setV] = useState<typeof blank | null>(null);
   return (
     <div className="flex flex-col gap-4" data-testid="setup-prices">
+      {data.vat && <VatSettings vat={data.vat} />}
       <Toolbar
         title={t("prices")}
         hint={t("pricesHint")}

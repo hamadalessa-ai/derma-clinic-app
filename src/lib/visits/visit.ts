@@ -38,7 +38,9 @@ export class VisitError extends Error {
       | "no_note"
       | "not_completed"
       | "checked_out"
-      | "method_needed",
+      | "method_needed"
+      | "discount_too_big"
+      | "discount_reason_needed",
   ) {
     super(code);
     this.name = "VisitError";
