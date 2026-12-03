@@ -70,7 +70,8 @@ export async function loadBookingCatalog(tx: TenantTx) {
     .select({ serviceId: servicePractitioners.serviceId, memberId: servicePractitioners.memberId })
     .from(servicePractitioners);
   const doctorsOf = new Map<string, string[]>();
-  for (const l of links) doctorsOf.set(l.serviceId, [...(doctorsOf.get(l.serviceId) ?? []), l.memberId]);
+  for (const l of links)
+    doctorsOf.set(l.serviceId, [...(doctorsOf.get(l.serviceId) ?? []), l.memberId]);
 
   // Which weekdays each branch has a doctor working, and holidays — closed days are greyed out.
   const schedules = await tx

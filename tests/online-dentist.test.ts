@@ -19,7 +19,9 @@ describe("booking the dentist online", () => {
     const dental = all.find((s) => s.id === service("dental_consultation"));
     expect(dental?.doctorIds).toEqual([member("derma-dr-nawaf")]);
     // A dermatology service with its own doctors never lists the dentist.
-    const withList = all.filter((s) => s.doctorIds && !s.id.startsWith(service("dental_consultation")));
+    const withList = all.filter(
+      (s) => s.doctorIds && !s.id.startsWith(service("dental_consultation")),
+    );
     for (const s of withList) {
       if (s.id === service("dental_scaling") || s.id === service("dental_filling")) continue;
       expect(s.doctorIds).not.toContain(member("derma-dr-nawaf"));
