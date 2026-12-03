@@ -99,7 +99,6 @@ import { planAllows, PLAN_TIERS } from "@/lib/platform/plans";
 import { endSupport, grantSupport, SUPPORT_HOURS } from "@/lib/support/grants";
 import { checkImport, MAX_IMPORT_BYTES, runImport } from "@/lib/patients/import";
 import { setClinicWhatsApp, testClinicWhatsApp } from "@/lib/platform/whatsapp";
-import { setCareTeam } from "@/lib/care-team/care-team";
 import {
   createConsentForm,
   saveBillingItem,
@@ -127,7 +126,6 @@ import {
   addCharge,
   addOrder,
   postVisit,
-  readyForDoctor,
   removeCharge,
   removeOrder,
   signAndComplete,
@@ -922,21 +920,6 @@ export async function postVisitAction(input: {
     if (r.completed) {
       notifyLater(actor.tenantId, [
         { type: "ready_for_checkout", appointmentId: v.appointmentId, actorUserId: actor.userId },
-      ]);
-    }
-    return r;
-  });
-}
-
-/** Nurse / assistant: the patient is prepared — tell the doctor ("ready for doctor"). */
-export async function readyForDoctorAction(appointmentId: string) {
-  return staffAction("visits:assist", async (_ctx, actor) => {
-    const id = parse(uuid, appointmentId);
-    const r = await withActor(actor, (tx) => readyForDoctor(tx, actor, id));
-    visitChanged(id);
-    if (r.changed) {
-      notifyLater(actor.tenantId, [
-        { type: "doctor_needed", appointmentId: id, actorUserId: actor.userId },
       ]);
     }
     return r;
@@ -1880,7 +1863,7 @@ export async function simulatorPhotoAction(input: {
 
 // ─── Settings → Team ────────────────────────────────────────────────────────
 
-const clinicRole = z.enum(["clinic_admin", "practitioner", "receptionist", "assistant"]);
+const clinicRole = z.enum(["clinic_admin", "practitioner", "receptionist"]);
 const memberFields = {
   roles: z.array(clinicRole).min(1).max(3),
   branchId: uuid.nullable(),
@@ -2603,15 +2586,6 @@ export async function testClinicWhatsAppAction(input: { tenantId: string; phone:
 }
 
 // ─── Care team: which doctors a nurse / assistant works with ────────────────
-
-export async function setCareTeamAction(input: { memberId: string; doctorIds: string[] }) {
-  return staffAction("team:manage", async (_ctx, actor) => {
-    const v = parse(z.object({ memberId: uuid, doctorIds: z.array(uuid).max(50) }), input);
-    const r = await withActor(actor, (tx) => setCareTeam(tx, actor, v.memberId, v.doctorIds));
-    revalidatePath("/settings");
-    return r;
-  });
-}
 
 // ─── Checkout (reception) ───────────────────────────────────────────────────
 

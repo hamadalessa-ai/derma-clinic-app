@@ -20,7 +20,6 @@ import {
   drNawaf,
   drSara,
   member,
-  nurse,
   patient,
   reception,
   RIYADH,
@@ -81,15 +80,15 @@ describe("dental chart", () => {
   });
 
   it("records a change as a new row; never edited", async () => {
-    const e = await withActor(nurse, (tx) =>
-      recordTooth(tx, nurse, {
+    const e = await withActor(drNawaf, (tx) =>
+      recordTooth(tx, drNawaf, {
         patientId: patient("D-0016"),
         tooth: 24,
         condition: "caries",
         surfaces: "od",
       }),
     );
-    expect(e).toMatchObject({ tooth: 24, surfaces: "OD", recordedByUserId: nurse.userId });
+    expect(e).toMatchObject({ tooth: 24, surfaces: "OD", recordedByUserId: drNawaf.userId });
     expect(
       await code(
         withActor(drNawaf, (tx) =>

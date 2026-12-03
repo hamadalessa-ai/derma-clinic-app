@@ -3,12 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { BellRing, Check, Pill, Plus, Receipt, Repeat, Sparkles, X } from "lucide-react";
+import { Check, Pill, Plus, Receipt, Repeat, Sparkles, X } from "lucide-react";
 import {
   addVisitChargeAction,
   addVisitOrderAction,
   postVisitAction,
-  readyForDoctorAction,
   removeVisitChargeAction,
   removeVisitOrderAction,
   saveDraftAction,
@@ -113,7 +112,6 @@ export function VisitWorkspace({
   const [reviewed, setReviewed] = useState(false);
   const aiUsed = note.aiDrafted || aiHere;
   const post = useAction();
-  const ready = useAction();
   const te = useTranslations("errors");
   // The note saves itself a moment after typing stops (no "Save draft" button).
   const [savedBody, setSavedBody] = useState(note.body);
@@ -134,7 +132,6 @@ export function VisitWorkspace({
   }, [body, savedBody, patientId, note.id, te]);
   const saveState = saving ? tn("saving") : body === savedBody ? tn("saved") : tn("unsaved");
   // The nurse's main action is telling the doctor; after that (and for the doctor) it is posting.
-  const readyFirst = !!handover && !handover.called;
 
   return (
     <div className="flex flex-col gap-5" data-testid="visit-workspace">
@@ -203,18 +200,7 @@ export function VisitWorkspace({
               t("postHint")
             )}
           </p>
-          {readyFirst && (
-            <Button
-              loading={ready.pending}
-              data-testid="ready-for-doctor-button"
-              onClick={() => ready.run(() => readyForDoctorAction(appointmentId))}
-            >
-              {!ready.pending && <BellRing />}
-              {t("readyForDoctor")}
-            </Button>
-          )}
           <Button
-            variant={readyFirst ? "outline" : "default"}
             disabled={!body.trim() || (aiUsed && !reviewed)}
             loading={post.pending}
             data-testid="post-visit"
@@ -231,7 +217,7 @@ export function VisitWorkspace({
             {t("post")}
           </Button>
         </div>
-        <FormError message={post.error ?? ready.error} />
+        <FormError message={post.error} />
       </div>
     </div>
   );

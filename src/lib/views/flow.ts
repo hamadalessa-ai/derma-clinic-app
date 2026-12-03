@@ -1,10 +1,10 @@
 /**
  * The reception flow board: where each of today's patients is, and since when.
- * Expected → Waiting → With nurse → With doctor → Checkout → Done. Pure functions (flow.test.ts).
+ * Expected → Waiting → With doctor → Checkout → Done. Pure functions (flow.test.ts).
  */
 import type { AppointmentStatus } from "@/lib/booking/status";
 
-export const FLOW_STAGES = ["expected", "waiting", "nurse", "doctor", "checkout", "done"] as const;
+export const FLOW_STAGES = ["expected", "waiting", "doctor", "checkout", "done"] as const;
 export type FlowStage = (typeof FLOW_STAGES)[number];
 
 export interface FlowInput {
@@ -29,7 +29,7 @@ export function flowStage(a: FlowInput): FlowStage | null {
     case "arrived":
       return "waiting";
     case "in_session":
-      return a.flow.doctorAt ? "doctor" : "nurse";
+      return "doctor";
     case "completed":
       return a.flow.checkedOutAt ? "done" : "checkout";
     default:
@@ -48,8 +48,6 @@ export function stageSince(a: FlowInput, stage: FlowStage): string {
       return a.startsAt;
     case "waiting":
       return f.arrivedAt ?? a.startsAt;
-    case "nurse":
-      return f.inRoomAt ?? f.arrivedAt ?? a.startsAt;
     case "doctor":
       return f.doctorAt ?? f.inRoomAt ?? a.startsAt;
     case "checkout":

@@ -30,7 +30,6 @@ describe("help guides", () => {
   });
 
   it("open on the reader's own role", () => {
-    expect(helpRoleFor(["assistant"])).toBe("assistant");
     expect(helpRoleFor(["practitioner", "clinic_admin"])).toBe("practitioner");
     expect(helpRoleFor(["clinic_admin"])).toBe("clinic_admin");
   });

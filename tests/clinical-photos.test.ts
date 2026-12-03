@@ -14,7 +14,7 @@ import { PermissionError } from "@/lib/auth/permissions";
 import { getFileStore } from "@/lib/files/store";
 import { addPhoto, PhotoError, photosForPatient, voidPhoto } from "@/lib/photos/photos";
 import { patientDbContext } from "@/lib/portal/session";
-import { admin, DERMA, drSara, nurse, patient, reception } from "./fixtures";
+import { admin, DERMA, drSara, patient, reception } from "./fixtures";
 
 afterAll(closeDb);
 
@@ -33,9 +33,9 @@ const code = async (p: Promise<unknown>) => {
 };
 
 async function stored(kind = "clinical_photo") {
-  return withActor(nurse, (tx) =>
+  return withActor(drSara, (tx) =>
     getFileStore().put(
-      { tx, tenantId: DERMA, userId: nurse.userId },
+      { tx, tenantId: DERMA, userId: drSara.userId },
       { kind, mimeType: "image/jpeg", data: image },
     ),
   );
@@ -44,21 +44,21 @@ async function stored(kind = "clinical_photo") {
 describe("adding and comparing photos", () => {
   let photoId = "";
 
-  it("a nurse adds photos; they come back grouped by area, oldest first", async () => {
+  it("a drSara adds photos; they come back grouped by area, oldest first", async () => {
     const before = await stored();
     const after = await stored();
-    const a = await withActor(nurse, (tx) =>
+    const a = await withActor(drSara, (tx) =>
       addPhoto(
         tx,
-        nurse,
+        drSara,
         { patientId: patient(FILE), fileId: before.id, area: "cheeks", view: "front" },
         "2036-01-10",
       ),
     );
-    await withActor(nurse, (tx) =>
+    await withActor(drSara, (tx) =>
       addPhoto(
         tx,
-        nurse,
+        drSara,
         {
           patientId: patient(FILE),
           fileId: after.id,
@@ -80,8 +80,8 @@ describe("adding and comparing photos", () => {
     const f = await stored();
     expect(
       await code(
-        withActor(nurse, (tx) =>
-          addPhoto(tx, nurse, {
+        withActor(drSara, (tx) =>
+          addPhoto(tx, drSara, {
             patientId: patient(FILE),
             fileId: f.id,
             area: "elbow",
@@ -93,8 +93,8 @@ describe("adding and comparing photos", () => {
     const sig = await stored("signature");
     expect(
       await code(
-        withActor(nurse, (tx) =>
-          addPhoto(tx, nurse, {
+        withActor(drSara, (tx) =>
+          addPhoto(tx, drSara, {
             patientId: patient(FILE),
             fileId: sig.id,
             area: "face",

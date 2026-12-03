@@ -11,17 +11,19 @@ export const ROLES = [
 ] as const;
 export type Role = (typeof ROLES)[number];
 
-const ALL_CLINIC_STAFF: Role[] = ["clinic_admin", "practitioner", "receptionist", "assistant"];
+// "assistant" (nurse) stays in ROLES only because the database type still has it; it grants nothing
+// (nurses were removed from the product at the founder's request).
+const ALL_CLINIC_STAFF: Role[] = ["clinic_admin", "practitioner", "receptionist"];
 
 export const PERMISSIONS = {
   "dashboard:view": ["platform_owner", ...ALL_CLINIC_STAFF],
-  /** Dental chart (clinical): doctors and nurses only. */
-  "dental:chart": ["practitioner", "assistant"],
-  /** Lab results (clinical): read, enter, void, request repeat tests. Doctors and nurses only. */
-  "labs:view": ["practitioner", "assistant"],
-  "labs:manage": ["practitioner", "assistant"],
-  /** Dental treatment plan: doctors and nurses change it (everyone reads it). */
-  "dental:plan": ["practitioner", "assistant"],
+  /** Dental chart (clinical): doctors only. */
+  "dental:chart": ["practitioner"],
+  /** Lab results (clinical): read, enter, void, request repeat tests. Doctors only. */
+  "labs:view": ["practitioner"],
+  "labs:manage": ["practitioner"],
+  /** Dental treatment plan: doctors change it (everyone reads it). */
+  "dental:plan": ["practitioner"],
   /** Lab cases: everyone follows them and updates where the work is. */
   "lab:view": ALL_CLINIC_STAFF,
   "lab:manage": ALL_CLINIC_STAFF,
@@ -29,10 +31,9 @@ export const PERMISSIONS = {
   "help:view": ALL_CLINIC_STAFF,
   "patients:read": ALL_CLINIC_STAFF,
   "services:read": ALL_CLINIC_STAFF,
-  // Clinical notes: practitioners — and nurses / assistants for the doctors they work with
-  // (care_team; the database checks which notes). Not admins (unless also a practitioner),
-  // never receptionists, never the platform owner.
-  "clinical_notes:read": ["practitioner", "assistant"],
+  // Clinical notes: practitioners only. Not admins (unless also a practitioner), never
+  // receptionists, never the platform owner.
+  "clinical_notes:read": ["practitioner"],
   "platform:read": ["platform_owner"],
 
   // ── Phase 1 ──
@@ -41,13 +42,10 @@ export const PERMISSIONS = {
   "appointments:manage": ["clinic_admin", "receptionist"],
   /** Doctors: confirm/start/complete their OWN appointments, block their own time, reschedule own. */
   "appointments:own": ["practitioner"],
-  /** My Day: a doctor's own day; a nurse / assistant sees the day of the doctors she works with. */
-  "my_day:view": ["practitioner", "assistant"],
-  /**
-   * Nurse / assistant: open the visit screen of her doctors' appointments, bring the patient in
-   * ("with the doctor"), prepare the note in the doctor's name. Never signs.
-   */
-  "visits:assist": ["assistant"],
+  /** My Day: a doctor's own day. */
+  "my_day:view": ["practitioner"],
+  /** (Nurses removed: nobody has this any more.) */
+  "visits:assist": [],
   /** Checkout of a posted visit: payment, the clinic's invoice number, next sessions, instructions. */
   "visits:checkout": ["clinic_admin", "receptionist"],
   "requests:decide": ["clinic_admin", "receptionist"],
@@ -56,9 +54,9 @@ export const PERMISSIONS = {
   "packages:override": ["clinic_admin", "receptionist"],
   /** Memberships: sell, renew, take payments, cancel; the renewals list. */
   "memberships:sell": ["clinic_admin", "receptionist"],
-  "consents:collect": ["clinic_admin", "receptionist", "practitioner", "assistant"],
+  "consents:collect": ["clinic_admin", "receptionist", "practitioner"],
   "consents:templates": ["clinic_admin"],
-  "notes:write": ["practitioner", "assistant"],
+  "notes:write": ["practitioner"],
   "settings:manage": ["clinic_admin"],
   /** Settings → Team: add staff, roles, branch, deactivate, link to the website profile. */
   "team:manage": ["clinic_admin"],
@@ -102,9 +100,9 @@ export const PERMISSIONS = {
    */
   "concerns:handle": ["clinic_admin", "practitioner", "receptionist"],
   /** Photos patients send (medical): doctors and admins. Reception sees "photo received". */
-  "photos:view": ["clinic_admin", "practitioner", "assistant"],
+  "photos:view": ["clinic_admin", "practitioner"],
   /** Take before / after photos in a visit, or void a wrong one: doctors and nurses. */
-  "photos:manage": ["practitioner", "assistant"],
+  "photos:manage": ["practitioner"],
 
   // ── Video consultations ──
   /** Join a video consultation (the appointment's own doctor only — checked in lib/video). */

@@ -1974,7 +1974,6 @@
     "stage": {
       "expected": "متوقع",
       "waiting": "في الانتظار",
-      "nurse": "مع الممرضة",
       "doctor": "مع الطبيب",
       "checkout": "المحاسبة",
       "done": "انتهت"
@@ -1991,7 +1990,8 @@
     "callAgain": "استدعاء مجددًا",
     "calledNow": "استُدعي الآن",
     "calledAgo": "استُدعي قبل {minutes} د",
-    "selfCheckIn": "سجّل وصوله بنفسه"
+    "selfCheckIn": "سجّل وصوله بنفسه",
+    "confirmed": "مؤكَّد ✓"
   },
   "checkout": {
     "title": "المحاسبة",

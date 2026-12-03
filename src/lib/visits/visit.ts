@@ -102,26 +102,6 @@ export async function startVisit(
  * completed — in ONE transaction. The doctor or her nurse / assistant may post. If the patient
  * was never checked in, the note is posted and the visit stays as it is (reception checks in).
  */
-/**
- * Nurse / assistant: the patient is prepared — "ready for the doctor". Records the time (the
- * reception board moves the patient to "with doctor") and tells the doctor (push, by the caller).
- */
-export async function readyForDoctor(tx: TenantTx, actor: Actor, appointmentId: string) {
-  assertCan(actor.roles, "visits:assist");
-  const { appt, author } = await ownAppointment(tx, actor, appointmentId);
-  if (!author) throw new BookingError("not_allowed"); // the doctor doesn't call themself
-  const r = await markDoctorWithPatient(tx, appt.id);
-  if (r.changed) {
-    await audit(tx, {
-      actorUserId: actor.userId,
-      action: "visit.ready_for_doctor",
-      entityType: "appointment",
-      entityId: appt.id,
-    });
-  }
-  return { changed: r.changed };
-}
-
 export async function postVisit(
   tx: TenantTx,
   actor: Actor,

@@ -5,7 +5,7 @@
  */
 import type { Permission } from "@/lib/auth/permissions";
 
-export const HELP_ROLES = ["receptionist", "assistant", "practitioner", "clinic_admin"] as const;
+export const HELP_ROLES = ["receptionist", "practitioner", "clinic_admin"] as const;
 export type HelpRole = (typeof HELP_ROLES)[number];
 
 export interface HelpStep {
@@ -176,63 +176,6 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
         s(
           "عندما تردّون في محادثة يتوقف الرد التلقائي فيها حتى تعيدوه.",
           "Once you reply in a chat, auto-reply stays quiet there until you hand it back.",
-        ),
-      ],
-    },
-  ],
-
-  assistant: [
-    {
-      id: "myday",
-      titleAr: "يومي: مرضى أطبائك",
-      titleEn: "My Day: your doctors' patients",
-      link: { href: "/my-day", permission: "my_day:view" },
-      steps: [
-        s(
-          "«يومي» يعرض مواعيد الأطباء الذين تعملين معهم (تحدّدهم الإدارة في إعدادات العيادة ← الفريق).",
-          "My Day shows the appointments of the doctors you work with (the admin sets them in Clinic settings → Team).",
-        ),
-        s(
-          "عندما يصل المريض (يسجّله الاستقبال أو يسجّل وصوله بنفسه) يظهر زرا «استدعاء» و«بدء الزيارة». «استدعاء» يرسل له اسم الغرفة على واتساب، ثم «بدء الزيارة» يفتح شاشة الزيارة.",
-          "When the patient has arrived (checked in by reception or by themselves), Call in and Start visit appear. Call in sends them the room on WhatsApp; Start visit opens the visit screen.",
-        ),
-      ],
-    },
-    {
-      id: "prepare",
-      titleAr: "تجهيز الزيارة باسم الطبيب",
-      titleEn: "Prepare the visit in the doctor's name",
-      steps: [
-        s(
-          "اكتبي الملاحظة (أو استخدمي الإملاء الصوتي إن كان مفعّلاً). تُحفظ باسم الطبيب ويُكتب أنها أُدخلت بواسطتك.",
-          "Write the note (or dictate, if the writing assistant is on). It is saved in the doctor's name, marked as entered by you.",
-        ),
-        s(
-          "أضيفي الأدوية وخطة العلاج ورموز الفاتورة من قائمة الأسعار.",
-          "Add medication, the treatment plan and invoice codes from the price list.",
-        ),
-        s(
-          "عندما يكون المريض جاهزاً اضغطي «جاهز للطبيب»: يصل إشعار للطبيب ويرى الاستقبال «مع الطبيب».",
-          "When the patient is ready press Ready for doctor: the doctor gets a notification and reception sees With doctor.",
-        ),
-      ],
-    },
-    {
-      id: "post",
-      titleAr: "ترحيل الزيارة",
-      titleEn: "Post the visit",
-      steps: [
-        s(
-          "بعد انتهاء الطبيب اضغطي «ترحيل الزيارة». تُحفظ الملاحظة والأوامر والرموز وتنتهي الزيارة.",
-          "When the doctor is done press Post visit. The note, orders and codes are saved and the visit is completed.",
-        ),
-        s(
-          "بعد الترحيل لا يمكن التعديل؛ التصحيح يضيفه الطبيب أسفل الملاحظة.",
-          "After posting nothing can be changed; the doctor adds any correction underneath the note.",
-        ),
-        s(
-          "لا ترين ملاحظات أطباء آخرين لا تعملين معهم.",
-          "You never see the notes of doctors you don't work with.",
         ),
       ],
     },

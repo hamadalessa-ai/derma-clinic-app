@@ -23,7 +23,7 @@ import {
   voidLabReport,
 } from "@/lib/labs/labs";
 import { patientDbContext } from "@/lib/portal/session";
-import { admin, DERMA, drSara, nurse, patient, reception } from "./fixtures";
+import { admin, DERMA, drSara, patient, reception } from "./fixtures";
 
 afterAll(closeDb);
 
@@ -89,10 +89,10 @@ describe("entering results", () => {
       ),
     ).toBe("bad_date");
 
-    const r = await withActor(nurse, (tx) =>
+    const r = await withActor(drSara, (tx) =>
       addLabReport(
         tx,
-        nurse,
+        drSara,
         {
           patientId: patient(FILE),
           takenOn: "2036-03-08",

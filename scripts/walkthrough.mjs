@@ -1,5 +1,5 @@
 // End-to-end walkthrough of one clinic visit, with a picture of every step:
-// reception checks in → nurse prepares (orders, codes, "ready for doctor") and posts →
+// reception checks in → the doctor starts the visit (note, orders, codes) and posts →
 // reception checks out (payment, invoice number, next session, instructions) → the patient's link.
 // Runs against a fresh demo database (screenshots workflow). Fails loudly on any broken step.
 import { createHash, createHmac } from "node:crypto";
@@ -46,15 +46,15 @@ const column = (page, stage) => page.locator(`[data-testid=flow-column][data-sta
 const desk = await signIn("reception.riyadh1@derma.demo");
 await board(desk);
 await shot(desk, "reception-board");
-// A patient of Dr. Sarah / Dr. Faisal (the nurse's doctors) with no consent to sign. The same
+// A patient of Dr. Sarah with no consent to sign. The same
 // patient may have another visit today, so the card is followed by patient AND time.
 const card = column(desk, "expected")
   .locator("[data-testid=flow-card]")
-  .filter({ hasText: /Sarah|Faisal/ })
+  .filter({ hasText: /Sarah/ })
   .filter({ hasNotText: "Consent to sign" })
   .first();
 const file = await card.getAttribute("data-patient");
-if (!file) throw new Error("no expected patient of Dr. Sarah / Dr. Faisal without a consent");
+if (!file) throw new Error("no expected patient of Dr. Sarah without a consent");
 const time = (await card.locator("span.font-mono").first().innerText()).trim();
 const ours = (stage) =>
   column(desk, stage)
@@ -65,69 +65,64 @@ await card.getByTestId("flow-check-in").click();
 await ours("waiting").waitFor({ timeout: 15000 });
 await shot(desk, "checked-in-waiting");
 
-// ── 2. Nurse Huda: her doctors' day → the visit → start ──
-const nurse = await signIn("nurse@derma.demo", { width: 1280, height: 900 });
-await nurse.goto(`${BASE}/my-day?date=${DAY}`, { waitUntil: "networkidle" });
-const mine = nurse
+// ── 2. Dr. Sarah: her day → the visit → start ──
+const doctor = await signIn("dr.sara@derma.demo", { width: 1280, height: 900 });
+await doctor.goto(`${BASE}/my-day?date=${DAY}`, { waitUntil: "networkidle" });
+const mine = doctor
   .locator(`[data-testid=my-day-card][data-patient="${file}"][data-status=arrived]`)
   .filter({ hasText: time });
 await mine.waitFor({ timeout: 15000 });
 await mine.scrollIntoViewIfNeeded();
-await shot(nurse, "nurse-my-day");
+await shot(doctor, "doctor-my-day");
 await mine.getByTestId("start-visit").click(); // starts the visit and opens its screen
-await nurse.getByTestId("visit-workspace").waitFor({ timeout: 20000 });
-await shot(nurse, "nurse-visit-started");
+await doctor.getByTestId("visit-workspace").waitFor({ timeout: 20000 });
+await shot(doctor, "doctor-visit-started");
 
-// Reception sees "With nurse".
+// Reception sees "With doctor".
 await board(desk);
-await ours("nurse").waitFor({ timeout: 15000 });
+await ours("doctor").waitFor({ timeout: 15000 });
 
 // Note, a medication, a treatment plan, an invoice code.
-await nurse
+await doctor
   .getByTestId("visit-note")
   .fill(
     "Reason for visit: acne follow-up.\nFindings: mild inflammatory papules on cheeks.\nPlan: topical treatment, peel course.",
   );
-const orders = nurse.getByTestId("visit-orders");
+const orders = doctor.getByTestId("visit-orders");
 await orders.getByRole("button").last().click(); // "Add"
-await nurse.getByTestId("order-name").fill("Adapalene 0.1% gel");
-await nurse.locator("#o-dose").fill("Thin layer");
-await nurse.locator("#o-freq").fill("Every night");
-await nurse.locator("#o-dur").fill("8 weeks");
-await nurse.getByTestId("order-add").click();
+await doctor.getByTestId("order-name").fill("Adapalene 0.1% gel");
+await doctor.locator("#o-dose").fill("Thin layer");
+await doctor.locator("#o-freq").fill("Every night");
+await doctor.locator("#o-dur").fill("8 weeks");
+await doctor.getByTestId("order-add").click();
 await orders.getByText("Adapalene 0.1% gel").waitFor({ timeout: 15000 });
 await orders.getByRole("button").last().click(); // "Add" again
 await orders.getByRole("button", { name: "Treatment plan" }).click();
-await nurse.getByTestId("order-name").fill("Chemical peel course");
-const peel = await nurse
+await doctor.getByTestId("order-name").fill("Chemical peel course");
+const peel = await doctor
   .locator("#o-svc option", { hasText: /peel/i })
   .first()
   .getAttribute("value");
-await nurse.locator("#o-svc").selectOption(peel);
-await nurse.locator("#o-sessions").fill("3");
-await nurse.locator("#o-weeks").fill("3");
-await nurse.getByTestId("order-add").click();
+await doctor.locator("#o-svc").selectOption(peel);
+await doctor.locator("#o-sessions").fill("3");
+await doctor.locator("#o-weeks").fill("3");
+await doctor.getByTestId("order-add").click();
 await orders.getByText("Chemical peel course").waitFor({ timeout: 15000 });
-const charges = nurse.getByTestId("visit-charges");
+const charges = doctor.getByTestId("visit-charges");
 const pick = charges.getByTestId("charge-pick");
 const spf = await pick.locator("option", { hasText: "SPF 50" }).getAttribute("value");
 await pick.selectOption(spf);
 await charges.getByTestId("charge-qty").fill("1");
 await charges.getByTestId("charge-add").click();
 await charges.getByText("SPF 50").first().waitFor({ timeout: 15000 });
-await nurse.getByTestId("ready-for-doctor-button").click();
-await nurse.getByText("The doctor has been told").waitFor({ timeout: 15000 });
-await shot(nurse, "nurse-orders-codes-ready", true);
-
-// Reception sees "With doctor".
+await shot(doctor, "doctor-orders-codes", true);
 await board(desk);
-await ours("doctor").waitFor({ timeout: 15000 });
 await shot(desk, "board-with-doctor");
 
-// ── 3. The nurse posts the visit (in the doctor's name) ──
-await nurse.getByTestId("post-visit").click();
-await nurse.waitForURL((u) => u.pathname.startsWith("/my-day"), { timeout: 20000 });
-await shot(nurse, "nurse-posted");
+// ── 3. The doctor posts the visit ──
+await doctor.getByTestId("post-visit").click();
+await doctor.waitForURL((u) => u.pathname.startsWith("/my-day"), { timeout: 20000 });
+await shot(doctor, "doctor-posted");
 
 // ── 4. Reception: checkout ──
 await board(desk);
@@ -190,11 +185,11 @@ await shot(pp, "patient-care-link-phone", true);
 await desk.goto(`${BASE}/whatsapp/simulator`, { waitUntil: "networkidle" });
 await shot(desk, "whatsapp-simulator");
 
-// Help centre: the nurse's guides (Arabic) and reception's (English).
-await nurse.context().addCookies([{ name: "NEXT_LOCALE", value: "ar", url: BASE }]);
-await nurse.goto(`${BASE}/help`, { waitUntil: "networkidle" });
-await nurse.getByTestId("help-guide").first().waitFor({ timeout: 15000 });
-await shot(nurse, "help-nurse-ar", true);
+// Help centre: the doctor's guides (Arabic) and reception's (English).
+await doctor.context().addCookies([{ name: "NEXT_LOCALE", value: "ar", url: BASE }]);
+await doctor.goto(`${BASE}/help`, { waitUntil: "networkidle" });
+await doctor.getByTestId("help-guide").first().waitFor({ timeout: 15000 });
+await shot(doctor, "help-doctor-ar", true);
 await desk.goto(`${BASE}/help`, { waitUntil: "networkidle" });
 await shot(desk, "help-reception-en", true);
 

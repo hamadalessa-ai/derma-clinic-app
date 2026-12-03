@@ -446,23 +446,6 @@ const doctor = (
   titleEn: "Dermatologist",
 });
 
-const nurse = (
-  key: string,
-  email: string,
-  nameAr: string,
-  nameEn: string,
-  branch: string,
-): SeedStaff => ({
-  key,
-  email,
-  nameAr,
-  nameEn,
-  roles: ["assistant"],
-  branch,
-  titleAr: "ممرضة",
-  titleEn: "Nurse",
-});
-
 const reception = (
   key: string,
   email: string,
@@ -638,7 +621,6 @@ export const DERMA: SeedTenant = {
       "Abdullah Al-Harbi",
       "riyadh",
     ),
-    nurse("derma-nurse-ruh", "nurse@derma.demo", "هدى الزهراني", "Huda Al-Zahrani", "riyadh"),
     {
       key: "derma-dr-nawaf",
       email: "dr.nawaf@derma.demo",
@@ -666,7 +648,6 @@ export const DERMA: SeedTenant = {
       "jeddah",
     ),
   ],
-  careTeam: [{ assistant: "derma-nurse-ruh", doctors: ["derma-dr-sara", "derma-dr-faisal"] }],
   billingItems: DEMO_BILLING_ITEMS,
   services: [...DERMA_SERVICES, ...DERMA_DENTAL_SERVICES],
   patients: withFamily(makeFakePatients(40, "D", "01")),
@@ -720,9 +701,7 @@ export const LAMSA: SeedTenant = {
     },
     doctor("lamsa-dr-mona", "dr.mona@lamsa.demo", "د. منى السبيعي", "Dr. Mona Al-Subaie", "dammam"),
     reception("lamsa-rec", "reception@lamsa.demo", "سعد الشمري", "Saad Al-Shammari", "dammam"),
-    nurse("lamsa-nurse", "nurse@lamsa.demo", "أمل الدوسري", "Amal Al-Dosari", "dammam"),
   ],
-  careTeam: [{ assistant: "lamsa-nurse", doctors: ["lamsa-dr-mona"] }],
   billingItems: DEMO_BILLING_ITEMS.filter((b) => ["FIL-1ML", "SPF50"].includes(b.code)),
   services: DERMA_SERVICES.filter((s) =>
     ["consultation", "botox", "fillers", "facial_treatment"].includes(s.code),
