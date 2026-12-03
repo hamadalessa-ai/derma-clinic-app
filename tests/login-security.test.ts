@@ -65,15 +65,20 @@ describe("staff passwords", () => {
 });
 
 describe("two-step verification", () => {
-  it("is required for admins, doctors and the platform owner of real clinics only", () => {
+  it("is optional unless the clinic admin requires it (then admins and doctors)", () => {
     const real = { isDemo: false };
     const demo = { isDemo: true };
     const staff = { isPlatformOwner: false };
-    expect(twoFactorRequired(real, staff, ["clinic_admin"])).toBe(true);
-    expect(twoFactorRequired(real, staff, ["practitioner"])).toBe(true);
-    expect(twoFactorRequired(real, staff, ["receptionist"])).toBe(false);
+    // Clinic setting off (default): optional for everyone.
+    expect(twoFactorRequired(real, staff, ["clinic_admin"])).toBe(false);
+    expect(twoFactorRequired(real, staff, ["practitioner"])).toBe(false);
+    // The admin turned "Require two-step sign-in" on.
+    expect(twoFactorRequired(real, staff, ["clinic_admin"], true)).toBe(true);
+    expect(twoFactorRequired(real, staff, ["practitioner"], true)).toBe(true);
+    expect(twoFactorRequired(real, staff, ["receptionist"], true)).toBe(false);
+    // The platform owner always; demo clinics never.
     expect(twoFactorRequired(real, { isPlatformOwner: true }, ["platform_owner"])).toBe(true);
-    expect(twoFactorRequired(demo, staff, ["clinic_admin", "practitioner"])).toBe(false);
+    expect(twoFactorRequired(demo, staff, ["clinic_admin", "practitioner"], true)).toBe(false);
   });
 
   it("is wired into the login library", () => {

@@ -190,6 +190,13 @@
       "when": 1796322668895,
       "tag": "0026_huge_rage",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796337565335,
+      "tag": "0027_remarkable_stephen_strange",
+      "breakpoints": true
     }
   ]
 }

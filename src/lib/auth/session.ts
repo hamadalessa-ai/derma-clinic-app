@@ -29,17 +29,20 @@ export interface StaffContext extends StaffAccess {
 }
 
 /**
- * Two-step verification is REQUIRED for clinic admins, doctors and the platform owner in real
- * (non-demo) clinics — they can reach patient records and settings. Optional for everyone else,
- * and in demo clinics (so the demo accounts keep working with a password alone).
+ * Two-step verification is optional for clinic staff unless the clinic's admin turns on
+ * "Require two-step sign-in" (Clinic settings → Clinic details): then it is required for clinic
+ * admins and doctors (they reach patient records and settings). Always required for the platform
+ * owner in real clinics. Never required in demo clinics (the demo accounts use a password alone).
  */
 export function twoFactorRequired(
   tenant: { isDemo: boolean },
   user: { isPlatformOwner: boolean },
   roles: readonly string[],
+  clinicRequires = false,
 ) {
   if (tenant.isDemo) return false;
-  return user.isPlatformOwner || roles.includes("clinic_admin") || roles.includes("practitioner");
+  if (user.isPlatformOwner) return true;
+  return clinicRequires && (roles.includes("clinic_admin") || roles.includes("practitioner"));
 }
 
 /** Pages allowed while two-step verification still has to be set up. */
@@ -89,7 +92,7 @@ export const getStaffContext = cache(async (): Promise<StaffContext | null> => {
     user,
     activeBranch,
     twoFactorEnabled: Boolean(extra.twoFactorEnabled),
-    twoFactorRequired: twoFactorRequired(tenant, user, access.roles),
+    twoFactorRequired: twoFactorRequired(tenant, user, access.roles, access.requireTwoFactor),
   };
 });
 

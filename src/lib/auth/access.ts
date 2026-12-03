@@ -1,7 +1,7 @@
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { withTenant } from "@/db/tenant";
-import { branches, tenantMembers, tenants, users } from "@/db/schema";
+import { branches, tenantMembers, tenants, users, tenantSettings } from "@/db/schema";
 import { staffMaySignIn } from "@/lib/tenant/status";
 import { activeGrant } from "@/lib/support/grants";
 import type { Role } from "./permissions";
@@ -18,6 +18,8 @@ export interface StaffAccess {
   branches: Branch[];
   titleAr: string | null;
   titleEn: string | null;
+  /** The clinic admin requires two-step sign-in for admins and doctors (tenant_settings). */
+  requireTwoFactor: boolean;
   /** Set while the platform owner works in this clinic under a support grant from its admin. */
   support: { grantId: string; expiresAt: Date; allowChanges: boolean } | null;
 }
@@ -49,6 +51,10 @@ export async function getStaffAccess(
     const visible = member?.branchId ? all.filter((b) => b.id === member.branchId) : all;
 
     const isMember = !!member && !member.deactivatedAt;
+    const [settings] = await tx
+      .select({ requireTwoFactor: tenantSettings.requireTwoFactor })
+      .from(tenantSettings)
+      .limit(1);
     // The platform owner (not a member): platform pages only — or, while the clinic's admin has
     // granted support access, a clinic admin's view (never clinical notes).
     const grant = !isMember && user.isPlatformOwner ? await activeGrant(tx) : null;
@@ -63,6 +69,7 @@ export async function getStaffAccess(
       branches: visible,
       titleAr: member?.titleAr ?? null,
       titleEn: member?.titleEn ?? null,
+      requireTwoFactor: settings?.requireTwoFactor ?? false,
       support: grant
         ? { grantId: grant.id, expiresAt: grant.expiresAt, allowChanges: grant.allowChanges }
         : null,

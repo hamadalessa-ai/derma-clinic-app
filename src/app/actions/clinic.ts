@@ -1187,6 +1187,7 @@ const settingsInput = z.object({
   aiReceptionistEnabled: z.boolean().optional(),
   aiDailyLimit: z.number().int().min(10).max(2000).optional(),
   aiScribeEnabled: z.boolean().optional(),
+  requireTwoFactor: z.boolean().optional(),
   vatMode: z.enum(["none", "included", "added"]).optional(),
   vatPercent: z.number().int().min(0).max(30).optional(),
 });
