@@ -19,6 +19,7 @@ import {
   HoursSettingForm,
   ScheduleSettingForm,
   ScribeSettingForm,
+  TwoFactorSettingForm,
 } from "@/components/clinic/settings-forms";
 import { SiteSettingsForm } from "@/components/clinic/site-settings";
 import { TeamSettings } from "@/components/clinic/team-settings";
@@ -108,6 +109,11 @@ export default async function SettingsPage({
             <Card>
               <CardContent className="pt-5">
                 <HoursSettingForm initial={settings.doctorsEditOwnHours} />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="pt-5">
+                <TwoFactorSettingForm initial={settings.requireTwoFactor} />
               </CardContent>
             </Card>
             <Card>

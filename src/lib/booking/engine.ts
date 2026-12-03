@@ -131,6 +131,7 @@ const DEFAULT_SETTINGS: Settings = {
   aiScribeEnabled: false,
   site: {},
   whatsappWebhookVerifiedAt: null,
+  requireTwoFactor: false,
   vatMode: "none",
   vatPercent: 15,
 };

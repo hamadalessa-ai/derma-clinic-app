@@ -837,6 +837,8 @@ export const tenantSettings = pgTable("tenant_settings", {
   site: jsonb("site").$type<SiteContent>().notNull().default({}),
   /** When Meta last verified our webhook (WhatsApp status page). */
   whatsappWebhookVerifiedAt: timestamp("whatsapp_webhook_verified_at", { withTimezone: true }),
+  /** ON: the clinic admin requires two-step sign-in for admins and doctors (off = optional). */
+  requireTwoFactor: boolean("require_two_factor").notNull().default(false),
   /** VAT at checkout: "none", "included" (prices already include it) or "added" (on top). */
   vatMode: text("vat_mode").$type<"none" | "included" | "added">().notNull().default("none"),
   /** The VAT rate in percent (Saudi Arabia: 15). */

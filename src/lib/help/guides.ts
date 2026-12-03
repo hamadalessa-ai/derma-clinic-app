@@ -461,8 +461,8 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
       link: { href: "/account", permission: "account:manage" },
       steps: [
         s(
-          "فعّل التحقق بخطوتين من «حسابي» تحت اسمك أعلى الصفحة (تطبيق المصادقة + رموز احتياطية).",
-          "Turn on two-step verification in My account, under your name at the top (authenticator app + backup codes).",
+          "التحقق بخطوتين اختياري: يفعّله كل شخص من «حسابي». ويمكن للمدير إلزام المدراء والأطباء به من إعدادات العيادة ← بيانات العيادة.",
+          "Two-step verification is optional: anyone can turn it on in My account. The admin can require it for admins and doctors in Clinic settings → Clinic details.",
         ),
         s(
           "تنزيل بيانات العيادة من إعدادات العيادة ← بيانات العيادة (بدون ملاحظات سريرية)، وكل تنزيل مسجّل.",

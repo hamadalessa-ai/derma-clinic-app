@@ -1955,7 +1955,7 @@
     "turnOff": "Turn off",
     "password": "Your password",
     "requiredNotice": "For your role, two-step verification is required before you can use the clinic system. It takes two minutes.",
-    "explain": "Signing in will need your password plus a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or similar). This protects patient records if your password leaks.",
+    "explain": "Optional: a 6-digit code from an app on your phone when you sign in, for extra protection.",
     "start": "Set up",
     "step1": "Open your authenticator app and add an account.",
     "step2": "Scan this QR code (or type the key below).",
@@ -1966,7 +1966,9 @@
     "backupHint": "Save these somewhere safe (not on this phone). Each one works once if you lose your phone.",
     "code": "6-digit code",
     "confirm": "Turn on",
-    "turnedOn": "Two-step verification is on. You'll need a code at your next sign-in."
+    "turnedOn": "Two-step verification is on. You'll need a code at your next sign-in.",
+    "requireTitle": "Require two-step sign-in for admins and doctors",
+    "requireHint": "Off: optional for everyone (each person can turn it on in My account). On: clinic admins and doctors must add a 6-digit code from an authenticator app when they sign in on a new device."
   },
   "flow": {
     "stage": {
