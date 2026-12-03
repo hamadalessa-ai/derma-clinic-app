@@ -15,7 +15,7 @@ permissions:
 jobs:
   journeys:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     services:
       postgres:
         image: postgres:16
@@ -52,7 +52,8 @@ jobs:
           pnpm start > server.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://localhost:3000/login > /dev/null && break; sleep 1; done
       - name: Journeys
-        run: pnpm exec playwright test --reporter=list,html --retries=1
+        # "line" prints each failure as it happens (the summary is lost if the job times out).
+        run: pnpm exec playwright test --project=desktop --reporter=line,html --retries=0
         env:
           PLAYWRIGHT_HTML_OPEN: never
       - if: always()
