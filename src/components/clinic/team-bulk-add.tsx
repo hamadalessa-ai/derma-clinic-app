@@ -11,8 +11,8 @@ import { Select } from "@/components/ui/select";
 import { FormError } from "./form-message";
 import { useAction } from "./use-action";
 
-type Role = "clinic_admin" | "practitioner" | "receptionist" | "assistant";
-const ROLES: Role[] = ["practitioner", "assistant", "receptionist", "clinic_admin"];
+type Role = "clinic_admin" | "practitioner" | "receptionist";
+const ROLES: Role[] = ["practitioner", "receptionist", "clinic_admin"];
 type Row = { nameAr: string; nameEn: string; email: string; role: Role; branchId: string };
 type Invite = { nameAr: string; nameEn: string | null; url: string | null };
 

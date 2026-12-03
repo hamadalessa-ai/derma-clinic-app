@@ -1974,7 +1974,6 @@
     "stage": {
       "expected": "Expected",
       "waiting": "Waiting",
-      "nurse": "With nurse",
       "doctor": "With doctor",
       "checkout": "Checkout",
       "done": "Done"
@@ -1991,7 +1990,9 @@
     "callAgain": "Call again",
     "calledNow": "Called just now",
     "calledAgo": "Called {minutes} min ago",
-    "selfCheckIn": "Self check-in"
+    "selfCheckIn": "Self check-in",
+    "confirmed": "Confirmed ✓",
+    "unconfirmed": "Not confirmed yet"
   },
   "checkout": {
     "title": "Checkout",

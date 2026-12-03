@@ -20,7 +20,6 @@ import {
   drSara,
   LAMSA,
   member,
-  nurse,
   patient,
   reception,
   RIYADH,
@@ -111,15 +110,10 @@ describe("checkout", () => {
     expect(d.suggestions.every((s) => s.slot !== null)).toBe(true);
     expect(d.suggestions[0]!.targetDay).toBe("2036-04-27");
 
-    // Doctors and nurses don't take payments.
+    // Doctors don't take payments.
     await expect(withActor(drSara, (tx) => checkoutData(tx, drSara, a.id))).rejects.toThrow(
       PermissionError,
     );
-    await expect(
-      withActor(nurse, (tx) =>
-        checkOut(tx, nurse, { appointmentId: a.id, paidHalalas: 0, method: null }),
-      ),
-    ).rejects.toThrow(PermissionError);
 
     expect(
       await code(

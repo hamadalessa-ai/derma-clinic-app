@@ -30,7 +30,6 @@ import { useCheckIn } from "./use-check-in";
 const STAGE_DOT: Record<FlowStage, string> = {
   expected: "bg-status-confirmed-foreground",
   waiting: "bg-status-arrived-foreground",
-  nurse: "bg-status-in-session-foreground",
   doctor: "bg-status-in-session-foreground",
   checkout: "bg-gold-foreground",
   done: "bg-status-completed-foreground",
@@ -38,16 +37,15 @@ const STAGE_DOT: Record<FlowStage, string> = {
 
 /** On phones the columns stack: waiting and checkout first, then the rooms, expected, done. */
 const PHONE_ORDER: Record<FlowStage, string> = {
-  expected: "max-md:order-5",
+  expected: "max-md:order-4",
   waiting: "max-md:order-1",
-  nurse: "max-md:order-3",
-  doctor: "max-md:order-4",
+  doctor: "max-md:order-3",
   checkout: "max-md:order-2",
-  done: "max-md:order-6",
+  done: "max-md:order-5",
 };
 
 /**
- * Reception's flow board for one day: Expected → Waiting → With nurse → With doctor → Checkout →
+ * Reception's flow board for one day: Expected → Waiting → With doctor → Checkout →
  * Done, with
  * how long each patient has been in that step. Long waits and late patients stand out. Check in
  * from the "Expected" column; tap a card for the usual appointment sheet.
@@ -177,6 +175,23 @@ export function FlowBoard({
                             {t("selfCheckIn")}
                           </span>
                         )}
+                        {/* Expected patients: confirmed (WhatsApp / call) or still to confirm. */}
+                        {stage === "expected" &&
+                          (a.status === "confirmed" ? (
+                            <span
+                              className="bg-status-confirmed text-status-confirmed-foreground rounded-md px-2 text-xs leading-6"
+                              data-testid="flow-confirmed"
+                            >
+                              {t("confirmed")}
+                            </span>
+                          ) : (
+                            <span
+                              className="bg-muted text-muted-foreground rounded-md px-2 text-xs leading-6"
+                              data-testid="flow-unconfirmed"
+                            >
+                              {t("unconfirmed")}
+                            </span>
+                          ))}
                         {a.consent && !a.consent.signed && stage === "expected" && (
                           <span className="bg-warning text-warning-foreground rounded-md px-2 text-xs leading-6">
                             {t("consent")}

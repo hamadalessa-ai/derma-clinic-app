@@ -130,8 +130,8 @@ describe("add several team members", () => {
     const before = (await withActor(boss, (tx) => tx.select().from(tenantMembers))).length;
     const r = await withActor(boss, (tx) =>
       addMembers(tx, boss, [
-        { nameAr: "جديد", email: `new-${stamp}@t.demo`, roles: ["assistant"], branchId: null },
-        { nameAr: "مكرر", email: `NEW-${stamp}@t.demo`, roles: ["assistant"], branchId: null },
+        { nameAr: "جديد", email: `new-${stamp}@t.demo`, roles: ["receptionist"], branchId: null },
+        { nameAr: "مكرر", email: `NEW-${stamp}@t.demo`, roles: ["receptionist"], branchId: null },
         { nameAr: "د. منى", email: `mona-${stamp}@t.demo`, roles: ["practitioner"], branchId },
       ]),
     );

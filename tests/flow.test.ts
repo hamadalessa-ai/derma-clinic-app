@@ -1,18 +1,17 @@
 /**
- * Reception flow board: Expected → Waiting → With nurse → With doctor → Done, with the time of
- * each step recorded by the booking engine, and the nurse's "ready for doctor".
+ * Reception flow board: Expected → Waiting → With doctor → Checkout → Done, with the time of
+ * each step recorded by the booking engine.
  */
 import { afterAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { closeDb } from "@/db/client";
 import { appointments } from "@/db/schema";
 import { withActor } from "@/lib/auth/db";
-import { PermissionError } from "@/lib/auth/permissions";
-import { bookAppointment, BookingError } from "@/lib/booking/engine";
+import { bookAppointment } from "@/lib/booking/engine";
 import { checkIn } from "@/lib/visits/check-in";
-import { postVisit, readyForDoctor, startVisit } from "@/lib/visits/visit";
+import { postVisit, startVisit } from "@/lib/visits/visit";
 import { flowStage, minutesSince, needsAttention, stageSince } from "@/lib/views/flow";
-import { drSara, member, nurse, patient, reception, RIYADH, riyadhAt, service } from "./fixtures";
+import { drSara, member, patient, reception, RIYADH, riyadhAt, service } from "./fixtures";
 
 afterAll(closeDb);
 
@@ -61,7 +60,7 @@ describe("flow stages (pure)", () => {
   it("places each status in its column", () => {
     expect(flowStage({ ...base, status: "confirmed" })).toBe("expected");
     expect(flowStage({ ...base, status: "arrived" })).toBe("waiting");
-    expect(flowStage({ ...base, status: "in_session" })).toBe("nurse");
+    expect(flowStage({ ...base, status: "in_session" })).toBe("doctor");
     expect(
       flowStage({ ...base, status: "in_session", flow: { ...base.flow, doctorAt: base.startsAt } }),
     ).toBe("doctor");
@@ -95,7 +94,7 @@ describe("flow stages (pure)", () => {
 });
 
 describe("flow times", () => {
-  it("nurse brings the patient in, says ready; the doctor posts", async () => {
+  it("checked in → waiting; the doctor starts → with doctor; posts → checkout", async () => {
     const a = await booked("D-0025", "10:00");
     expect(flowStage(view(await row(a.id)))).toBe("expected");
 
@@ -104,25 +103,9 @@ describe("flow times", () => {
     expect(r.arrivedAt).toBeInstanceOf(Date);
     expect(flowStage(view(r))).toBe("waiting");
 
-    const { noteId } = await withActor(nurse, (tx) => startVisit(tx, nurse, a.id));
+    const { noteId } = await withActor(drSara, (tx) => startVisit(tx, drSara, a.id));
     r = await row(a.id);
-    expect(r.inRoomAt).toBeInstanceOf(Date);
-    expect(r.doctorAt).toBeNull();
-    expect(flowStage(view(r))).toBe("nurse");
-
-    // Only her: not reception, not the doctor.
-    await expect(withActor(reception, (tx) => readyForDoctor(tx, reception, a.id))).rejects.toThrow(
-      PermissionError,
-    );
-    await expect(withActor(drSara, (tx) => readyForDoctor(tx, drSara, a.id))).rejects.toThrow();
-
-    expect(await withActor(nurse, (tx) => readyForDoctor(tx, nurse, a.id))).toEqual({
-      changed: true,
-    });
-    expect(await withActor(nurse, (tx) => readyForDoctor(tx, nurse, a.id))).toEqual({
-      changed: false,
-    }); // a second tap changes nothing
-    r = await row(a.id);
+    expect(r.doctorAt).toBeInstanceOf(Date);
     expect(flowStage(view(r))).toBe("doctor");
 
     await withActor(drSara, (tx) =>
@@ -140,9 +123,5 @@ describe("flow times", () => {
     const r = await row(a.id);
     expect(r.doctorAt).toBeInstanceOf(Date);
     expect(flowStage(view(r))).toBe("doctor");
-    // "Ready for doctor" only while in the room.
-    const b = await booked("D-0026", "16:00");
-    const err = await withActor(nurse, (tx) => readyForDoctor(tx, nurse, b.id)).catch((e) => e);
-    expect(err).toBeInstanceOf(BookingError);
   });
 });

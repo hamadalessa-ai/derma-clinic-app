@@ -38,7 +38,6 @@ import {
   drSara,
   LAMSA,
   member,
-  nurse,
   patient,
   reception,
   RIYADH,
@@ -106,8 +105,8 @@ describe("selling, a visit, the discount, renewing", () => {
     planId = plan.id;
     expect(
       await code(
-        withActor(nurse, (tx) =>
-          sellMembership(tx, nurse, { patientId: patient(FILE), planId }, SOLD_ON),
+        withActor(drSara, (tx) =>
+          sellMembership(tx, { patientId: patient(FILE), planId }, SOLD_ON),
         ),
       ),
     ).toBe("not_allowed");
