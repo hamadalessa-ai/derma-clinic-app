@@ -131,7 +131,7 @@ describe("discount at checkout", () => {
       vatMode: "none",
     });
 
-    const csv = await withActor(admin, (tx) => dailyInvoicingCsv(tx, admin, DAY, null));
+    const { csv } = await withActor(admin, (tx) => dailyInvoicingCsv(tx, admin, DAY, null));
     const line = csv.split("\n").find((l) => l.startsWith("discount,"));
     expect(line).toContain("Long wait");
     expect(line).toContain("-50.00");
@@ -175,7 +175,7 @@ describe("VAT", () => {
         dueHalalas: p,
         vatHalalas: Math.round((p * 15) / 115),
       });
-      const csv = await withActor(admin, (tx) => dailyInvoicingCsv(tx, admin, DAY, null));
+      const { csv } = await withActor(admin, (tx) => dailyInvoicingCsv(tx, admin, DAY, null));
       expect(csv.split("\n").some((l) => l.startsWith("vat,"))).toBe(true);
       expect(csv.split("\n").some((l) => l.startsWith("vat_included,"))).toBe(true);
     } finally {
