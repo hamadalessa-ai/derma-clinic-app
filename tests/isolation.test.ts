@@ -282,6 +282,9 @@ describe("withTenant()", () => {
   });
 });
 
+// care_team stays in the database (dormant) since nurses were removed: it has no demo rows any more.
+const SEEDED_TABLES = TENANT_TABLES.filter((t) => t !== "care_team");
+
 describe("every table, with real data in both clinics (full staff context)", () => {
   /**
    * Like rawAs, but also tells Postgres the user may see all branches and has all roles.
@@ -297,7 +300,7 @@ describe("every table, with real data in both clinics (full staff context)", () 
     }) as Promise<T>;
   }
 
-  it.each(TENANT_TABLES)("%s: each clinic has rows, and sees only its own", async (table) => {
+  it.each(SEEDED_TABLES)("%s: each clinic has rows, and sees only its own", async (table) => {
     for (const [mine, other] of [
       [A, B],
       [B, A],
@@ -313,7 +316,7 @@ describe("every table, with real data in both clinics (full staff context)", () 
     }
   });
 
-  it.each(TENANT_TABLES)("%s: clinic A cannot change or delete clinic B's rows", async (table) => {
+  it.each(SEEDED_TABLES)("%s: clinic A cannot change or delete clinic B's rows", async (table) => {
     const update = await staffAs(
       A,
       (tx) => tx`update ${tx(table)} set tenant_id = tenant_id where tenant_id = ${B}`,
