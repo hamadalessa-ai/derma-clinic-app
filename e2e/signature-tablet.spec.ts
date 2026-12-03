@@ -41,7 +41,8 @@ async function tabletSession(
   await page.getByLabel("البريد الإلكتروني").fill("reception.riyadh1@derma.demo");
   await page.getByLabel("كلمة المرور").fill(PASSWORD);
   await page.getByRole("button", { name: "دخول" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  // Staff land on their own first page (calendar, My Day, …), never the login page.
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 20_000 });
   return { page, cdp: await context.newCDPSession(page) };
 }
 

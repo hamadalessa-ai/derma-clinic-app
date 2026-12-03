@@ -74,7 +74,8 @@ async function staff(browser: Browser, email: string) {
   await page.getByLabel("البريد الإلكتروني").fill(email);
   await page.getByLabel("كلمة المرور").fill(PASSWORD);
   await page.getByRole("button", { name: "دخول" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  // Staff land on their own first page (calendar, My Day, …), never the login page.
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 20_000 });
   return page;
 }
 

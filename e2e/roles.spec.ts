@@ -11,7 +11,8 @@ async function login(page: Page, email: string, password = PASSWORD) {
 
 async function loginOk(page: Page, email: string) {
   await login(page, email);
-  await expect(page).toHaveURL(/\/$/);
+  // Staff land on their own first page (calendar, My Day, …), never the login page.
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 20_000 });
 }
 
 test("the login page is Arabic, right-to-left, with the clinic's brand", async ({ page }) => {
