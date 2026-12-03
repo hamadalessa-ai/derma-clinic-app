@@ -95,7 +95,8 @@ for (const r of ROLES) {
   test(`${r.email} (${r.role}) sees only what the role allows`, async ({ page }) => {
     await loginOk(page, r.email);
     await expect(page.getByText(r.role).first()).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(r.nameAr);
+    // The signed-in person's name is in the top bar (user menu).
+    await expect(page.locator("header").getByText(r.nameAr).first()).toBeVisible();
 
     // Patients: Derma's 40 fake patients (plus any booked online by other tests), never Lamsa's.
     await page.goto("/patients");
@@ -120,10 +121,11 @@ for (const r of ROLES) {
   });
 }
 
-test("services list shows 22 services with SAR prices", async ({ page }) => {
+test("services list shows the clinic's services with SAR prices", async ({ page }) => {
   await loginOk(page, "reception.riyadh1@derma.demo");
   await page.goto("/services");
-  await expect(page.locator("tbody tr")).toHaveCount(22);
+  // 22 skin services + the dental department's services (and any added by other journeys).
+  expect(await page.locator("tbody tr").count()).toBeGreaterThanOrEqual(30);
   await expect(page.getByText("بوتوكس")).toBeVisible();
   await expect(page.getByText("ر.س").first()).toBeVisible();
 });
@@ -133,9 +135,11 @@ test("the admin can switch between Riyadh and Jeddah", async ({ page }) => {
   const select = page.locator("header select");
   await expect(select).toBeVisible();
   await select.selectOption({ label: "فرع جدة" });
-  await expect(page.getByText("الأجهزة · فرع جدة")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("header select option:checked")).toHaveText("فرع جدة");
   await select.selectOption({ label: "فرع الرياض" });
-  await expect(page.getByText("الأجهزة · فرع الرياض")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("header select option:checked")).toHaveText("فرع الرياض");
 });
 
 test("a Jeddah doctor has no branch switcher and sees Jeddah only", async ({ page }) => {

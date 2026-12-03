@@ -36,6 +36,8 @@ jobs:
       APP_ROOT_DOMAIN: localhost
       DEMO_DEFAULT_CLINIC: derma
       MESSAGE_DEMO_MODE: "on"
+      # The robot signs in as the same demo staff many times in a few minutes (demo clinics only).
+      DEMO_LOGIN_LIMIT: "1000"
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

@@ -84,7 +84,7 @@ test.describe("done-when journey", () => {
     await expect(reception.getByTestId("package-remaining")).toContainText("4/4");
 
     // 2. Reception books Dr. Sara's next free slot for a chemical peel.
-    await reception.goto("/calendar");
+    await reception.goto("/calendar?view=day");
     await reception.getByTestId("new-booking").click();
     await reception.getByPlaceholder("ابحث بالاسم أو الجوال أو رقم الملف").fill(file);
     await reception.getByRole("option").filter({ hasText: file }).click();
@@ -110,7 +110,7 @@ test.describe("done-when journey", () => {
     await expect(card).toHaveAttribute("data-status", "booked");
 
     // 4. Reception checks in: consent opens, patient signs, one session is deducted, status → arrived.
-    await reception.goto(`/calendar?date=${day}`);
+    await reception.goto(`/calendar?view=day&date=${day}`);
     await reception.locator(`[data-testid="appointment"][data-patient="${file}"]`).first().click();
     await reception.getByTestId("check-in").click();
     await expect(reception.getByTestId("consent-text")).toContainText("التقشير الكيميائي");
@@ -145,7 +145,7 @@ test.describe("calendar", () => {
 
   test("day view per doctor and per room, week view per doctor", async ({ page }) => {
     await signIn(page, "reception.riyadh1@derma.demo");
-    await page.goto("/calendar");
+    await page.goto("/calendar?view=day");
     await expect(page.getByTestId("calendar-column")).toHaveCount(3); // Riyadh doctors
     await page.getByRole("link", { name: "حسب الغرفة" }).click();
     await expect(page.getByTestId("calendar-column")).toHaveCount(4); // Riyadh rooms
@@ -155,7 +155,7 @@ test.describe("calendar", () => {
 
   test("a Jeddah doctor only sees Jeddah", async ({ page }) => {
     await signIn(page, "dr.lina@derma.demo");
-    await page.goto("/calendar");
+    await page.goto("/calendar?view=day");
     await expect(page.getByTestId("calendar-column")).toHaveCount(2);
     await expect(page.getByText("د. سارة العتيبي")).toHaveCount(0);
   });
@@ -168,7 +168,7 @@ test.describe("calendar", () => {
     });
     const page = await context.newPage();
     await signIn(page, "reception.riyadh1@derma.demo");
-    await page.goto("/calendar");
+    await page.goto("/calendar?view=day");
     await expect(page.getByTestId("appointment").first()).toBeVisible();
     await page.getByTestId("appointment").first().click();
     await expect(page.getByTestId("appointment-details")).toBeVisible();
@@ -200,7 +200,8 @@ test.describe("reschedule request (clinic setting OFF)", () => {
     await dialog.getByLabel("الوقت", { exact: true }).selectOption("19:00");
     await dialog.getByLabel(/السبب/).fill("مؤتمر طبي");
     await dialog.getByRole("button", { name: "حفظ" }).click();
-    await expect(dialog.getByRole("status")).toContainText("تم إرسال طلب التغيير");
+    // Success shows as a toast (outside the dialog).
+    await expect(doctor.getByRole("status").filter({ hasText: "تم إرسال طلب التغيير" })).toBeVisible();
 
     const reception = await newSession(browser, "reception.riyadh1@derma.demo", false);
     await reception.goto("/requests");

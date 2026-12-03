@@ -10,7 +10,7 @@ export function LinkTabs({
   active: string;
 }) {
   return (
-    <nav className="flex gap-x-1 overflow-x-auto border-b" role="tablist">
+    <nav className="flex flex-wrap gap-x-1 border-b" role="tablist">
       {tabs.map((t) => (
         <Link
           key={t.key}

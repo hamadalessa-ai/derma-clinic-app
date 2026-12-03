@@ -114,7 +114,7 @@ test("reception: 'Free times that day' in the move dialog fills in the time", as
 }) => {
   test.skip(isMobile, "desktop calendar");
   const page = await staff(browser, "reception.riyadh1@derma.demo");
-  await page.goto("/calendar");
+  await page.goto("/calendar?view=day");
   await page
     .locator(
       "[data-testid=appointment][data-status=booked], [data-testid=appointment][data-status=confirmed]",

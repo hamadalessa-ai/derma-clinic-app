@@ -104,7 +104,7 @@ test.describe("journeys (desktop)", () => {
     const svc = dentist.getByTestId("plan-service");
     const value = await svc.locator("option").nth(1).getAttribute("value");
     await svc.selectOption(value!);
-    await dentist.getByTestId("plan-tooth").fill("18");
+    await dentist.getByTestId("plan-tooth").selectOption("18");
     await dentist.getByTestId("plan-add-submit").click();
     await expect(plan.getByTestId("plan-item")).toHaveCount(before + 1);
 

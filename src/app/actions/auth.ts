@@ -23,7 +23,7 @@ export type SignInResult =
  */
 const LOGIN_LIMITS = { perEmail: 10, perIp: 40, windowMinutes: 15 };
 /** Demo clinics are shown and tested a lot with the same few accounts: more room, same protection. */
-const DEMO_PER_EMAIL = 40;
+const DEMO_PER_EMAIL = Math.max(40, Number(process.env.DEMO_LOGIN_LIMIT) || 0);
 
 function clientIp(h: Headers) {
   return h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;

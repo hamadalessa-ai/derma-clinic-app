@@ -114,7 +114,8 @@ async function runNow(page: Page, fastForward: boolean) {
   await panel.getByTestId("ignore-quiet").check();
   if (fastForward) await panel.getByTestId("fast-forward").check();
   await panel.getByTestId("run-now-button").click();
-  await expect(panel.getByRole("status")).toBeVisible();
+  // The result shows as a toast.
+  await expect(page.getByRole("status").first()).toBeVisible();
 }
 
 test.describe("WhatsApp in demo mode", () => {
@@ -153,7 +154,7 @@ test.describe("WhatsApp in demo mode", () => {
     await expect(chat.locator("[data-kind=confirm_ack]")).toBeVisible();
 
     const reception = await staff(browser, "reception.riyadh1@derma.demo", false);
-    await reception.goto(`/calendar?date=${booked.day}`);
+    await reception.goto(`/calendar?view=day&date=${booked.day}`);
     const block = reception.locator(
       `[data-testid=appointment][data-patient="${booked.fileNumber}"]`,
     );
@@ -177,7 +178,7 @@ test.describe("WhatsApp in demo mode", () => {
 
     // Reception: check in, start, complete (a visit done early for the demo).
     const reception = await staff(browser, "reception.riyadh1@derma.demo", false);
-    await reception.goto(`/calendar?date=${booked.day}`);
+    await reception.goto(`/calendar?view=day&date=${booked.day}`);
     await reception
       .locator(`[data-testid=appointment][data-patient="${booked.fileNumber}"]`)
       .click();

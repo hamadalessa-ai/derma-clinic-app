@@ -119,7 +119,7 @@ const line = (y: number, from = 0.1, to = 0.9): Pt[] =>
 const checkpoints = (y: number): Pt[] => [0.25, 0.5, 0.75].map((x) => ({ x, y }));
 
 async function openCheckInConsent(page: Page, file: string, day?: string) {
-  await page.goto(day ? `/calendar?date=${day}` : "/calendar");
+  await page.goto(day ? `/calendar?view=day&date=${day}` : "/calendar?view=day");
   await page.locator(`[data-testid=appointment][data-patient="${file}"]`).first().click();
   await page.getByTestId("check-in").click();
   const pad = page.getByTestId("signature-pad");

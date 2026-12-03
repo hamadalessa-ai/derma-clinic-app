@@ -56,7 +56,7 @@ async function bookOnline(
   opts: { service: RegExp; phone: string; name: string; minDaysAhead: number },
 ) {
   await page.goto("/book");
-  await expect(page.getByTestId("demo-mode")).toBeVisible();
+  // Demo mode shows once, with the code itself (no separate label on /book).
   await page
     .getByTestId("step-branch")
     .getByRole("button", { name: /الرياض/ })
@@ -101,7 +101,7 @@ async function bookOnline(
 }
 
 async function appointmentOnCalendar(reception: Page, day: string, fileNumber: string) {
-  await reception.goto(`/calendar?date=${day}`);
+  await reception.goto(`/calendar?view=day&date=${day}`);
   const block = reception.locator(`[data-testid=appointment][data-patient="${fileNumber}"]`);
   await expect(block.first()).toBeVisible();
   return block.first();
@@ -224,7 +224,7 @@ test.describe("online booking and the patient page", () => {
 
     // Reception: cancelled appointments leave the calendar, so the time is free again.
     const reception = await staff(browser, "reception.riyadh1@derma.demo", false);
-    await reception.goto(`/calendar?date=${booked.day}`);
+    await reception.goto(`/calendar?view=day&date=${booked.day}`);
     await expect(reception.getByTestId("calendar-board")).toBeVisible();
     await expect(
       reception.locator(`[data-testid=appointment][data-patient="${fileNumber}"]`),
@@ -264,7 +264,7 @@ test.describe("settings and account", () => {
     browser,
   }) => {
     const admin = await staff(browser, "admin@derma.demo", false);
-    await admin.goto("/settings");
+    await admin.goto("/settings?tab=booking");
     await expect(admin.getByTestId("booking-link")).toContainText("/book");
     await expect(admin.getByTestId("booking-qr")).toBeVisible();
     await expect(admin.getByTestId("qr-download")).toHaveAttribute("href", /^data:image\/png/);
