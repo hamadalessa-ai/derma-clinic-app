@@ -59,11 +59,18 @@ export function OnlineBookingFlow({
   const errorText = (code: string) => (te.has(code) ? te(code) : te("unexpected"));
 
   const allServices = catalog.departments.flatMap((d) => d.services);
+  /** May this doctor do this service? (no list = any doctor) */
+  const canDo = (s: { doctorIds: string[] | null }, doctorId: string) =>
+    !s.doctorIds || s.doctorIds.includes(doctorId);
   /** Video consultations are offered when a video service and a branch with a video room exist. */
   const offersVideo = catalog.videoBranches.length > 0 && allServices.some((s) => s.isVirtual);
   const initialService = allServices.find((s) => s.id === initial?.serviceId);
   /** Chosen on the website ("Book with this doctor"): picked once a service is chosen. */
-  const wantedDoctor = catalog.doctors.find((d) => d.id === initial?.doctorId) ?? null;
+  const pickedDoctor = catalog.doctors.find((d) => d.id === initial?.doctorId) ?? null;
+  // "Book with this doctor" only when the doctor has a service that can be booked online.
+  const wantedDoctor =
+    pickedDoctor && allServices.some((s) => canDo(s, pickedDoctor.id)) ? pickedDoctor : null;
+  const doctorNotOnline = !!pickedDoctor && !wantedDoctor;
   const [mode, setMode] = useState<Mode | null>(
     wantedDoctor && !initialService && !initial?.mode
       ? "clinic"
@@ -130,14 +137,21 @@ export function OnlineBookingFlow({
     () => (mode === "video" ? catalog.videoBranches : branchId ? [branchId] : []),
     [mode, branchId, catalog.videoBranches],
   );
-  const branchDoctors = useMemo(
-    () => catalog.doctors.filter((d) => !d.branchId || searchBranches.includes(d.branchId)),
-    [catalog.doctors, searchBranches],
+  const branchDoctors = catalog.doctors.filter(
+    (d) =>
+      (!d.branchId || searchBranches.includes(d.branchId)) &&
+      // Only the doctors who do the chosen service.
+      (!service || !service.doctorIds || service.doctorIds.includes(d.id)),
   );
   const departments = catalog.departments
     .map((dep) => ({
       ...dep,
-      services: dep.services.filter((s) => s.isVirtual === (mode === "video")),
+      services: dep.services.filter(
+        (s) =>
+          s.isVirtual === (mode === "video") &&
+          // "Book with this doctor": only the services that doctor does.
+          (!wantedDoctor || canDo(s, wantedDoctor.id)),
+      ),
     }))
     .filter((dep) => dep.services.length > 0);
   const hasGender = (g: "male" | "female") => branchDoctors.some((d) => d.gender === g);
@@ -197,7 +211,13 @@ export function OnlineBookingFlow({
    */
   const chooseService = (id: string, where: string[]) => {
     setServiceId(id);
-    if (wantedDoctor && (!wantedDoctor.branchId || where.includes(wantedDoctor.branchId)))
+    const svc = allServices.find((s) => s.id === id);
+    if (
+      wantedDoctor &&
+      svc &&
+      canDo(svc, wantedDoctor.id) &&
+      (!wantedDoctor.branchId || where.includes(wantedDoctor.branchId))
+    )
       setDoctor({ kind: "doctor", id: wantedDoctor.id });
   };
 
@@ -319,6 +339,11 @@ export function OnlineBookingFlow({
   const pickService = mode === "video" ? true : !!branch;
   return (
     <div className="flex flex-col gap-3" data-testid="online-booking">
+      {doctorNotOnline && pickedDoctor && (
+        <Notice tone="info" data-testid="doctor-not-online">
+          {t("doctorNotOnline", { name: name(pickedDoctor) })}
+        </Notice>
+      )}
       {mode === "clinic" && catalog.branches.length > 1 && (
         <Step
           n={++n}

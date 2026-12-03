@@ -752,7 +752,8 @@
     "videoDone": "By video: the join link comes on WhatsApp.",
     "verifyCode": "Continue",
     "changeMobile": "Change number",
-    "verifiedMobile": "Verified mobile:"
+    "verifiedMobile": "Verified mobile:",
+    "doctorNotOnline": "{name} can't be booked online yet. Choose another service below, or contact the clinic to book with them."
   },
   "sources": {
     "reception": "Reception",

@@ -1020,6 +1020,10 @@ export const ONLINE_SERVICES: Record<string, string[]> = {
     "facial_treatment",
     "chemical_peeling",
     "video_consultation",
+    // The dental department (Dr. Nawaf): bookable online too.
+    "dental_consultation",
+    "dental_scaling",
+    "dental_filling",
   ],
   lamsa: ["consultation", "facial_treatment"],
 };
