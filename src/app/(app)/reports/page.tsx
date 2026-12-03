@@ -223,7 +223,11 @@ export default async function ReportsPage({
                 <CardTitle>{t("byDoctor")}</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <Table data-testid="report-doctors">
+                <Table
+                  data-testid="report-doctors"
+                  // Five columns: tighter cells on phones so they fit without sideways scrolling.
+                  className="[&_td]:px-2 sm:[&_td]:px-3 [&_th]:px-2 sm:[&_th]:px-3"
+                >
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t("doctor")}</TableHead>
