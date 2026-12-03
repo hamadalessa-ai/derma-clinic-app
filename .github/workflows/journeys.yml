@@ -1,0 +1,66 @@
+# Journeys: the app used like a real clinic, in a real browser, on a fresh demo database —
+# patients, reception, nurses, doctors, the dentist and the admin (e2e/*.spec.ts).
+# Run from Actions → "Journeys" (any branch), and on pushes to claude/journeys*.
+# The report (pictures of every failure) is attached to the run as "journeys-report".
+name: Journeys
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ["claude/journeys*"]
+
+permissions:
+  contents: read
+
+jobs:
+  journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: localdev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL_ADMIN: postgresql://postgres:localdev@127.0.0.1:5432/postgres
+      DATABASE_URL: postgresql://clinic_app:localdev-clinic-app@127.0.0.1:5432/derma_dev
+      BETTER_AUTH_SECRET: journeys-only-not-a-real-secret-0123456789
+      BETTER_AUTH_URL: http://localhost:3000
+      APP_ROOT_DOMAIN: localhost
+      DEMO_DEFAULT_CLINIC: derma
+      MESSAGE_DEMO_MODE: "on"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:local
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Start the app
+        run: |
+          pnpm start > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/login > /dev/null && break; sleep 1; done
+      - name: Journeys
+        run: pnpm exec playwright test --reporter=list,html --retries=1
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: journeys-report
+          path: |
+            playwright-report/
+            test-results/
+            server.log
+          retention-days: 7
