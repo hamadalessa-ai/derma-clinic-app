@@ -175,23 +175,15 @@ export function FlowBoard({
                             {t("selfCheckIn")}
                           </span>
                         )}
-                        {/* Expected patients: confirmed (WhatsApp / call) or still to confirm. */}
-                        {stage === "expected" &&
-                          (a.status === "confirmed" ? (
-                            <span
-                              className="bg-status-confirmed text-status-confirmed-foreground rounded-md px-2 text-xs leading-6"
-                              data-testid="flow-confirmed"
-                            >
-                              {t("confirmed")}
-                            </span>
-                          ) : (
-                            <span
-                              className="bg-muted text-muted-foreground rounded-md px-2 text-xs leading-6"
-                              data-testid="flow-unconfirmed"
-                            >
-                              {t("unconfirmed")}
-                            </span>
-                          ))}
+                        {/* Expected patients who confirmed (WhatsApp / call). */}
+                        {stage === "expected" && a.status === "confirmed" && (
+                          <span
+                            className="bg-status-confirmed text-status-confirmed-foreground rounded-md px-2 text-xs leading-6"
+                            data-testid="flow-confirmed"
+                          >
+                            {t("confirmed")}
+                          </span>
+                        )}
                         {a.consent && !a.consent.signed && stage === "expected" && (
                           <span className="bg-warning text-warning-foreground rounded-md px-2 text-xs leading-6">
                             {t("consent")}

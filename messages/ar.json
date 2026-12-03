@@ -1991,8 +1991,7 @@
     "calledNow": "استُدعي الآن",
     "calledAgo": "استُدعي قبل {minutes} د",
     "selfCheckIn": "سجّل وصوله بنفسه",
-    "confirmed": "مؤكَّد ✓",
-    "unconfirmed": "بانتظار التأكيد"
+    "confirmed": "مؤكَّد ✓"
   },
   "checkout": {
     "title": "المحاسبة",

@@ -1991,8 +1991,7 @@
     "calledNow": "Called just now",
     "calledAgo": "Called {minutes} min ago",
     "selfCheckIn": "Self check-in",
-    "confirmed": "Confirmed ✓",
-    "unconfirmed": "Not confirmed yet"
+    "confirmed": "Confirmed ✓"
   },
   "checkout": {
     "title": "Checkout",
