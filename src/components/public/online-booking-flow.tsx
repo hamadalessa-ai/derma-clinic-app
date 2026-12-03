@@ -137,15 +137,11 @@ export function OnlineBookingFlow({
     () => (mode === "video" ? catalog.videoBranches : branchId ? [branchId] : []),
     [mode, branchId, catalog.videoBranches],
   );
-  const branchDoctors = useMemo(
-    () =>
-      catalog.doctors.filter(
-        (d) =>
-          (!d.branchId || searchBranches.includes(d.branchId)) &&
-          // Only the doctors who do the chosen service.
-          (!service || !service.doctorIds || service.doctorIds.includes(d.id)),
-      ),
-    [catalog.doctors, searchBranches, service],
+  const branchDoctors = catalog.doctors.filter(
+    (d) =>
+      (!d.branchId || searchBranches.includes(d.branchId)) &&
+      // Only the doctors who do the chosen service.
+      (!service || !service.doctorIds || service.doctorIds.includes(d.id)),
   );
   const departments = catalog.departments
     .map((dep) => ({
