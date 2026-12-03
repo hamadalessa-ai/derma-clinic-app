@@ -2,7 +2,7 @@
  * Journeys added after the first-clinic review (desktop): the paths a real dental + skin clinic
  * uses every day that the older browser tests don't cover.
  *  1. Patient: "Book with this doctor" → the dentist → his dental service → time → code → booked.
- *  2. Dentist: tooth chart by dictation (typed) → saved; a treatment-plan item; a lab case sent.
+ *  2. Dentist: a tooth recorded on the chart; a treatment-plan item; the lab cases page.
  *  3. Patient arrives: "I've arrived" on the patient page → reception's board → "Call in".
  *  4. Reception: checkout with a discount and its reason.
  *  5. Admin: Getting started, services from the standard list, add several team members,
@@ -88,16 +88,21 @@ test.describe("journeys (desktop)", () => {
     await pickTimeAndBook(page, "Journey Dental Patient", freshPhone());
   });
 
-  test("dentist: chart by dictation, a plan item, a lab case", async ({ browser }) => {
+  test("dentist: tooth chart, a plan item, a lab case", async ({ browser }) => {
     test.setTimeout(150_000);
     const dentist = await staff(browser, "dr.nawaf@derma.demo");
     await dentist.goto(`/patients/${demoId("derma:patient:D-0015")}?tab=dental`);
     await expect(dentist.getByTestId("tooth-chart")).toBeVisible();
-    await dentist.getByTestId("dictation-text").fill("18 caries, 28 missing");
-    await expect(dentist.getByTestId("dictation-item")).toHaveCount(2);
-    await dentist.getByTestId("dictation-save").click();
-    await expect(dentist.getByText(/Saved to the chart/)).toBeVisible();
-    await expect(dentist.locator("[data-testid=tooth][data-tooth='28']")).toBeVisible();
+    // Tap a tooth, choose its condition, record it.
+    await dentist.locator("[data-testid=tooth][data-tooth='18']").click();
+    const panel = dentist.getByTestId("tooth-panel");
+    await expect(panel).toBeVisible();
+    await panel.getByTestId("condition").nth(1).click();
+    await panel.getByTestId("tooth-save").click();
+    await expect(dentist.locator("[data-testid=tooth][data-tooth='18']")).not.toHaveAttribute(
+      "data-condition",
+      "healthy",
+    );
 
     // A treatment-plan item.
     const plan = dentist.getByTestId("dental-plan");

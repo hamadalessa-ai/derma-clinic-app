@@ -2183,19 +2183,7 @@
     "labTitle": "Lab cases",
     "labSubtitle": "Work at dental labs: due dates and where each case is.",
     "labOpen": "Open",
-    "labAll": "All",
-    "voiceTitle": "Dictate findings",
-    "voiceHint": "Say or type the tooth and the finding, e.g. \"16 MO caries, 26 crown, 36 missing\". Check the list, then save.",
-    "voiceLanguage": "Language",
-    "voiceStart": "Dictate",
-    "voiceStop": "Stop",
-    "voicePlaceholder": "16 MO caries, 26 crown, 36 missing",
-    "voiceNone": "No tooth and finding recognised yet.",
-    "voiceNoFinding": "No finding heard for: {teeth}",
-    "voiceSave": "Save to chart ({n})",
-    "voiceSaved": "Saved to the chart.",
-    "voiceMicBlocked": "The microphone is blocked. Allow it in the browser, or type instead.",
-    "voiceNoMic": "Dictation isn't available in this browser; type instead."
+    "labAll": "All"
   },
   "memberships": {
     "title": "Membership",
