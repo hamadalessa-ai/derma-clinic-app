@@ -91,6 +91,13 @@ try {
       await page.getByTestId("checkout-screen").waitFor({ timeout: 20000 });
       await page.waitForLoadState("networkidle");
       await page.screenshot({ path: "screenshots/checkout-en.png", fullPage: true });
+      if (await page.getByTestId("checkout-add-discount").count()) {
+        await page.getByTestId("checkout-add-discount").click();
+        await page.getByTestId("checkout-discount-value").fill("10");
+        await page.getByTestId("checkout-discount-kind").selectOption("percent");
+        await page.getByTestId("checkout-discount-reason").fill("Long wait");
+        await page.screenshot({ path: "screenshots/checkout-en-discount.png", fullPage: true });
+      }
     }
     // Front desk: search by mobile; an unknown mobile → add the patient right there.
     await page.goto(`${BASE}/calendar?view=flow&date=${day}`, { waitUntil: "networkidle" });
