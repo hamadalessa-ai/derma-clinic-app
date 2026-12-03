@@ -41,7 +41,10 @@ async function postedVisit(file: string, time: string) {
 const price = async () =>
   (
     await withActor(reception, (tx) =>
-      tx.select().from(services).where(eq(services.id, service("consultation"))),
+      tx
+        .select()
+        .from(services)
+        .where(eq(services.id, service("consultation"))),
     )
   )[0]!.priceHalalas;
 async function code(p: Promise<unknown>) {
@@ -59,10 +62,20 @@ describe("the checkout sum", () => {
   it("discount after the membership discount, VAT last", () => {
     expect(totals({ ...base, vatMode: "none", vatPercent: 15 }).due).toBe(90_00);
     expect(
-      totals({ ...base, manual: { kind: "percent", percent: 10 }, vatMode: "none", vatPercent: 15 }),
+      totals({
+        ...base,
+        manual: { kind: "percent", percent: 10 },
+        vatMode: "none",
+        vatPercent: 15,
+      }),
     ).toMatchObject({ manualDiscount: 9_00, subtotal: 81_00, vat: 0, due: 81_00 });
     expect(
-      totals({ ...base, manual: { kind: "amount", halalas: 20_00 }, vatMode: "added", vatPercent: 15 }),
+      totals({
+        ...base,
+        manual: { kind: "amount", halalas: 20_00 },
+        vatMode: "added",
+        vatPercent: 15,
+      }),
     ).toMatchObject({ subtotal: 70_00, vat: 10_50, due: 80_50 });
     // Included: the total stays, the VAT part is shown (115 → 15 of it is VAT).
     expect(
@@ -129,7 +142,9 @@ describe("VAT", () => {
   it("added on top: the server adds it after the discount; included: shown, total unchanged", async () => {
     const p = await price();
     try {
-      await withActor(admin, (tx) => updateSettings(tx, admin, { vatMode: "added", vatPercent: 15 }));
+      await withActor(admin, (tx) =>
+        updateSettings(tx, admin, { vatMode: "added", vatPercent: 15 }),
+      );
       const a = await postedVisit("D-0005", "11:00");
       const d = await withActor(reception, (tx) => checkoutData(tx, reception, a.id));
       expect(d.vatMode).toBe("added");

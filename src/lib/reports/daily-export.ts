@@ -206,7 +206,15 @@ export async function dailyInvoicingCsv(
     const reason = co?.discountReason ? ` — ${co.discountReason}` : "";
     const manual =
       co && co.manualDiscountHalalas > 0
-        ? [extra("discount", "discount", `خصم${reason}`, `Discount${reason}`, -co.manualDiscountHalalas)]
+        ? [
+            extra(
+              "discount",
+              "discount",
+              `خصم${reason}`,
+              `Discount${reason}`,
+              -co.manualDiscountHalalas,
+            ),
+          ]
         : [];
     const vat =
       co && co.vatHalalas > 0

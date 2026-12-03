@@ -182,7 +182,10 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
                     <span className="min-w-0">
                       {t("discount")}
                       {data.checkout.discountReason && (
-                        <span className="text-muted-foreground"> · {data.checkout.discountReason}</span>
+                        <span className="text-muted-foreground">
+                          {" "}
+                          · {data.checkout.discountReason}
+                        </span>
                       )}
                     </span>
                     <span className="tabular-nums" dir="ltr">
@@ -191,7 +194,10 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
                   </li>
                 )}
                 {vatMode === "added" && vatAmount > 0 && (
-                  <li className="flex items-center justify-between px-3 py-2 text-sm" data-testid="checkout-vat">
+                  <li
+                    className="flex items-center justify-between px-3 py-2 text-sm"
+                    data-testid="checkout-vat"
+                  >
                     <span>{t("vatAdded", { percent: vatPercent })}</span>
                     <span className="tabular-nums" dir="ltr">
                       +{sar(vatAmount)}
@@ -205,7 +211,10 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
                   </span>
                 </li>
                 {vatMode === "included" && vatAmount > 0 && (
-                  <li className="text-muted-foreground flex items-center justify-between px-3 py-1.5 text-xs" data-testid="checkout-vat">
+                  <li
+                    className="text-muted-foreground flex items-center justify-between px-3 py-1.5 text-xs"
+                    data-testid="checkout-vat"
+                  >
                     <span>{t("vatIncluded", { percent: vatPercent })}</span>
                     <span className="tabular-nums" dir="ltr">
                       {sar(vatAmount)}

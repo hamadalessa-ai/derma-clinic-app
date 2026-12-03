@@ -7,7 +7,8 @@
  * All amounts in halalas (1 SAR = 100).
  */
 export type VatMode = "none" | "included" | "added";
-export type ManualDiscount = { kind: "amount"; halalas: number } | { kind: "percent"; percent: number };
+export type ManualDiscount =
+  { kind: "amount"; halalas: number } | { kind: "percent"; percent: number };
 
 export interface Totals {
   gross: number;

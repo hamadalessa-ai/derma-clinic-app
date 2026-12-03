@@ -105,7 +105,10 @@ export function PaymentForm({
     >
       {grossHalalas - membershipDiscountHalalas > 0 &&
         (showDiscount ? (
-          <div className="flex flex-col gap-2 rounded-lg border p-3" data-testid="checkout-discount-form">
+          <div
+            className="flex flex-col gap-2 rounded-lg border p-3"
+            data-testid="checkout-discount-form"
+          >
             <div className="flex flex-wrap items-end gap-2">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="co-discount">{t("discount")}</Label>
@@ -166,17 +169,24 @@ export function PaymentForm({
         ))}
 
       {(sum.manualDiscount > 0 || vatMode !== "none") && (
-        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm" data-testid="checkout-preview">
+        <dl
+          className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm"
+          data-testid="checkout-preview"
+        >
           {sum.manualDiscount > 0 && (
             <>
               <dt className="text-muted-foreground">{t("discount")}</dt>
-              <dd dir="ltr" className="tabular-nums">−{sarText(sum.manualDiscount)}</dd>
+              <dd dir="ltr" className="tabular-nums">
+                −{sarText(sum.manualDiscount)}
+              </dd>
             </>
           )}
           {vatMode === "added" && (
             <>
               <dt className="text-muted-foreground">{t("vatAdded", { percent: vatPercent })}</dt>
-              <dd dir="ltr" className="tabular-nums">+{sarText(sum.vat)}</dd>
+              <dd dir="ltr" className="tabular-nums">
+                +{sarText(sum.vat)}
+              </dd>
             </>
           )}
           <dt className="font-semibold">{t("toPay")}</dt>
@@ -185,8 +195,12 @@ export function PaymentForm({
           </dd>
           {vatMode === "included" && (
             <>
-              <dt className="text-muted-foreground text-xs">{t("vatIncluded", { percent: vatPercent })}</dt>
-              <dd dir="ltr" className="text-muted-foreground text-xs tabular-nums">{sarText(sum.vat)}</dd>
+              <dt className="text-muted-foreground text-xs">
+                {t("vatIncluded", { percent: vatPercent })}
+              </dt>
+              <dd dir="ltr" className="text-muted-foreground text-xs tabular-nums">
+                {sarText(sum.vat)}
+              </dd>
             </>
           )}
         </dl>
