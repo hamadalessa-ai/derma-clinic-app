@@ -499,7 +499,7 @@ describe("patients from online booking", () => {
 });
 
 describe("demo data", () => {
-  it("Derma has online booking on, approval off, prices shown; seven services online", async () => {
+  it("Derma has online booking on, approval off, prices shown; ten services online (3 dental)", async () => {
     const [s] = await online((tx) => tx.select().from(tenantSettings));
     expect(s).toMatchObject({
       onlineBookingEnabled: true,
@@ -521,6 +521,9 @@ describe("demo data", () => {
         "fillers",
         "laser_hair_removal",
         "video_consultation",
+        "dental_consultation",
+        "dental_scaling",
+        "dental_filling",
       ].sort(),
     );
   });
