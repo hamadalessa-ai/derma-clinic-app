@@ -1317,6 +1317,8 @@ ALTER TABLE "visit_checkouts" ADD COLUMN "discount_reason" text;
 ALTER TABLE "visit_checkouts" ADD COLUMN "vat_halalas" integer DEFAULT 0 NOT NULL;
 ALTER TABLE "visit_checkouts" ADD COLUMN "vat_mode" text DEFAULT 'none' NOT NULL;
 ALTER TABLE "visit_checkouts" ADD CONSTRAINT "visit_checkouts_manual_discount" CHECK ("visit_checkouts"."manual_discount_halalas" >= 0 and "visit_checkouts"."vat_halalas" >= 0 and ("visit_checkouts"."manual_discount_halalas" = 0 or length(trim("visit_checkouts"."discount_reason")) >= 2) and "visit_checkouts"."vat_mode" in ('none', 'included', 'added'));
+-- 0027_remarkable_stephen_strange.sql
+ALTER TABLE "tenant_settings" ADD COLUMN "require_two_factor" boolean DEFAULT false NOT NULL;
 
 -- ─── STEP 2b: BOOKING RULES (db/booking.sql) ────────────────────────────────
 -- ════════════════════════════════════════════════════════════════════════════
