@@ -4,6 +4,7 @@ import { withActor } from "@/lib/auth/db";
 import { actorOf, requirePermission } from "@/lib/auth/session";
 import { loadSetup } from "@/lib/setup/admin";
 import { standardCatalog } from "@/lib/setup/catalog";
+import { tenantSettings } from "@/db/schema";
 
 const TABS = [
   "branches",
@@ -27,10 +28,21 @@ export default async function SetupPage({
   const tab: SetupTab = (TABS as readonly string[]).includes(sp.tab ?? "")
     ? (sp.tab as SetupTab)
     : "services";
-  const [data, catalog] = await withActor(
+  const [data, catalog, vat] = await withActor(
     actorOf(ctx),
     async (tx) =>
-      [await loadSetup(tx), tab === "services" ? await standardCatalog(tx) : []] as const,
+      [
+        await loadSetup(tx),
+        tab === "services" ? await standardCatalog(tx) : [],
+        tab === "prices"
+          ? (
+              await tx
+                .select({ mode: tenantSettings.vatMode, percent: tenantSettings.vatPercent })
+                .from(tenantSettings)
+                .limit(1)
+            )[0]
+          : undefined,
+      ] as const,
   );
 
   return (
@@ -50,6 +62,7 @@ export default async function SetupPage({
             consents: data.consents,
             doctors: data.doctors,
             catalog,
+            vat,
           }}
         />
       </div>

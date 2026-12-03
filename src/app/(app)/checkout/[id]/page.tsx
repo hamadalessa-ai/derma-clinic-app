@@ -97,6 +97,10 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
   const tc = await getTranslations("calendar");
   const a = data.appointment;
   const posted = a.status === "completed";
+  // VAT as recorded at checkout, else the clinic's current setting (preview).
+  const vatMode = data.checkout?.vatMode ?? data.vatMode;
+  const vatPercent = data.vatPercent;
+  const vatAmount = data.checkout ? data.checkout.vatHalalas : data.vat;
   const svc = (sid: string) => data.svcRows.find((s) => s.id === sid);
   const doc = (mid: string) => data.docRows.find((d) => d.id === mid);
   const name = (o?: { nameAr: string; nameEn: string | null } | null) =>
@@ -170,12 +174,53 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
                     </span>
                   </li>
                 )}
+                {data.checkout && data.checkout.manualDiscountHalalas > 0 && (
+                  <li
+                    className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
+                    data-testid="checkout-manual-discount"
+                  >
+                    <span className="min-w-0">
+                      {t("discount")}
+                      {data.checkout.discountReason && (
+                        <span className="text-muted-foreground">
+                          {" "}
+                          · {data.checkout.discountReason}
+                        </span>
+                      )}
+                    </span>
+                    <span className="tabular-nums" dir="ltr">
+                      −{sar(data.checkout.manualDiscountHalalas)}
+                    </span>
+                  </li>
+                )}
+                {vatMode === "added" && vatAmount > 0 && (
+                  <li
+                    className="flex items-center justify-between px-3 py-2 text-sm"
+                    data-testid="checkout-vat"
+                  >
+                    <span>{t("vatAdded", { percent: vatPercent })}</span>
+                    <span className="tabular-nums" dir="ltr">
+                      +{sar(vatAmount)}
+                    </span>
+                  </li>
+                )}
                 <li className="flex items-center justify-between px-3 py-2 font-semibold">
                   <span>{t("due")}</span>
                   <span dir="ltr" data-testid="checkout-due">
-                    {sar(data.due)} {tv("sar")}
+                    {sar(data.checkout ? data.checkout.dueHalalas : data.due)} {tv("sar")}
                   </span>
                 </li>
+                {vatMode === "included" && vatAmount > 0 && (
+                  <li
+                    className="text-muted-foreground flex items-center justify-between px-3 py-1.5 text-xs"
+                    data-testid="checkout-vat"
+                  >
+                    <span>{t("vatIncluded", { percent: vatPercent })}</span>
+                    <span className="tabular-nums" dir="ltr">
+                      {sar(vatAmount)}
+                    </span>
+                  </li>
+                )}
               </ul>
             </CardContent>
           </Card>
@@ -302,7 +347,14 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
                   </dd>
                 </dl>
               ) : posted ? (
-                <PaymentForm appointmentId={a.id} dueHalalas={data.due} offerSend={!data.sentAt} />
+                <PaymentForm
+                  appointmentId={a.id}
+                  grossHalalas={data.gross}
+                  membershipDiscountHalalas={data.discount}
+                  vatMode={data.vatMode}
+                  vatPercent={data.vatPercent}
+                  offerSend={!data.sentAt}
+                />
               ) : (
                 <p className="text-muted-foreground text-sm">{t("notPosted")}</p>
               )}

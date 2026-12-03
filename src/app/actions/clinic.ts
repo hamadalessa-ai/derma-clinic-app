@@ -1187,6 +1187,8 @@ const settingsInput = z.object({
   aiReceptionistEnabled: z.boolean().optional(),
   aiDailyLimit: z.number().int().min(10).max(2000).optional(),
   aiScribeEnabled: z.boolean().optional(),
+  vatMode: z.enum(["none", "included", "added"]).optional(),
+  vatPercent: z.number().int().min(0).max(30).optional(),
 });
 
 export async function updateSettingsAction(input: z.input<typeof settingsInput>) {
@@ -1194,6 +1196,7 @@ export async function updateSettingsAction(input: z.input<typeof settingsInput>)
     const v = parse(settingsInput, input);
     await withActor(actor, (tx) => updateSettings(tx, actor, v));
     revalidatePath("/settings");
+    revalidatePath("/setup");
     return null;
   });
 }
@@ -2617,6 +2620,8 @@ export async function checkOutAction(input: {
   method: "cash" | "card" | "transfer" | null;
   invoiceNumber?: string | null;
   note?: string | null;
+  discount?: { kind: "amount"; sar: number } | { kind: "percent"; percent: number } | null;
+  discountReason?: string | null;
 }) {
   return staffAction("visits:checkout", async (_ctx, actor) => {
     const v = parse(
@@ -2626,6 +2631,14 @@ export async function checkOutAction(input: {
         method: z.enum(["cash", "card", "transfer"]).nullable(),
         invoiceNumber: z.string().trim().max(60).nullable().optional(),
         note: z.string().trim().max(500).nullable().optional(),
+        discount: z
+          .discriminatedUnion("kind", [
+            z.object({ kind: z.literal("amount"), sar: z.number().min(0).max(1_000_000) }),
+            z.object({ kind: z.literal("percent"), percent: z.number().min(0).max(100) }),
+          ])
+          .nullable()
+          .optional(),
+        discountReason: z.string().trim().max(200).nullable().optional(),
       }),
       input,
     );
@@ -2636,6 +2649,12 @@ export async function checkOutAction(input: {
         method: v.method,
         invoiceNumber: v.invoiceNumber ?? null,
         note: v.note ?? null,
+        manualDiscount: !v.discount
+          ? null
+          : v.discount.kind === "amount"
+            ? { kind: "amount", halalas: sarToHalalas(v.discount.sar) }
+            : { kind: "percent", percent: v.discount.percent },
+        discountReason: v.discountReason ?? null,
       }),
     );
     refreshScreens();

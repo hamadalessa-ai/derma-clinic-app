@@ -21,6 +21,8 @@ export interface SettingsInput {
   aiReceptionistEnabled?: boolean;
   aiDailyLimit?: number;
   aiScribeEnabled?: boolean;
+  vatMode?: "none" | "included" | "added";
+  vatPercent?: number;
 }
 
 /** Changes clinic settings (only the fields given). Admins only; audited. */

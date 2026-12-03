@@ -131,6 +131,8 @@ const DEFAULT_SETTINGS: Settings = {
   aiScribeEnabled: false,
   site: {},
   whatsappWebhookVerifiedAt: null,
+  vatMode: "none",
+  vatPercent: 15,
 };
 
 export async function getSettings(tx: TenantTx): Promise<Settings> {

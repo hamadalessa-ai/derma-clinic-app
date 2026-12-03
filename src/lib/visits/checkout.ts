@@ -14,6 +14,7 @@ import {
   patients,
   services,
   tenantMembers,
+  tenantSettings,
   users,
   visitCheckouts,
 } from "@/db/schema";
@@ -24,6 +25,7 @@ import { assertCan } from "@/lib/auth/permissions";
 import { findFreeSlots, getAppointment } from "@/lib/booking/engine";
 import { coveredByMembership, discountOf, membershipOn } from "@/lib/memberships/memberships";
 import { addDays, atRiyadh, riyadhDay } from "@/lib/booking/time";
+import { discountTooBig, totals, type ManualDiscount, type VatMode } from "./money";
 import { VisitError, visitExtras } from "./visit";
 
 export interface InvoiceLine {
@@ -44,21 +46,36 @@ export const dueOf = (lines: InvoiceLine[]) =>
 
 /**
  * What the patient pays: the uncovered lines, less the member's discount when the patient
- * was a member on the visit day.
+ * was a member on the visit day, less reception's own discount, plus VAT when it is added on top.
  */
 async function amounts(
   tx: TenantTx,
   appt: { id: string; patientId: string; serviceId: string; startsAt: Date },
+  manual: ManualDiscount | null = null,
 ) {
   const lines = await invoiceLines(tx, appt);
   const gross = dueOf(lines);
   const m = await membershipOn(tx, appt.patientId, riyadhDay(appt.startsAt));
   const discount = m ? discountOf(gross, m.discountPercent) : 0;
+  const [vat] = await tx
+    .select({ mode: tenantSettings.vatMode, percent: tenantSettings.vatPercent })
+    .from(tenantSettings)
+    .limit(1);
+  const vatMode: VatMode = vat?.mode ?? "none";
+  const vatPercent = vat?.percent ?? 15;
+  if (manual && discountTooBig({ gross, membershipDiscount: discount }, manual)) {
+    throw new VisitError("discount_too_big");
+  }
+  const sum = totals({ gross, membershipDiscount: discount, manual, vatMode, vatPercent });
   return {
     lines,
     gross,
     discount,
-    due: gross - discount,
+    manualDiscount: sum.manualDiscount,
+    vat: sum.vat,
+    vatMode,
+    vatPercent,
+    due: sum.due,
     membership: m
       ? { id: m.id, nameAr: m.nameAr, nameEn: m.nameEn, discountPercent: m.discountPercent }
       : null,
@@ -236,6 +253,9 @@ export async function checkoutData(tx: TenantTx, actor: Actor, appointmentId: st
     lines: money.lines,
     gross: money.gross,
     discount: money.discount,
+    vatMode: money.vatMode,
+    vatPercent: money.vatPercent,
+    vat: money.vat,
     due: money.due,
     membership: money.membership,
     orders,
@@ -251,6 +271,9 @@ export interface CheckoutInput {
   method: "cash" | "card" | "transfer" | null;
   invoiceNumber?: string | null;
   note?: string | null;
+  /** Reception's own discount (with a reason), after any membership discount. */
+  manualDiscount?: ManualDiscount | null;
+  discountReason?: string | null;
 }
 
 /** Records the checkout (once). The amount due is worked out here, never taken from the screen. */
@@ -265,7 +288,16 @@ export async function checkOut(tx: TenantTx, actor: Actor, input: CheckoutInput)
   if (already) throw new VisitError("checked_out");
   const paid = Math.max(0, Math.round(input.paidHalalas));
   if (paid > 0 && !input.method) throw new VisitError("method_needed");
-  const { due, discount } = await amounts(tx, appt);
+  const manual =
+    input.manualDiscount &&
+    (input.manualDiscount.kind === "amount"
+      ? input.manualDiscount.halalas > 0
+      : input.manualDiscount.percent > 0)
+      ? input.manualDiscount
+      : null;
+  const reason = input.discountReason?.trim() ?? "";
+  if (manual && reason.length < 2) throw new VisitError("discount_reason_needed");
+  const { due, discount, manualDiscount, vat, vatMode } = await amounts(tx, appt, manual);
   const [row] = await tx
     .insert(visitCheckouts)
     .values({
@@ -274,6 +306,10 @@ export async function checkOut(tx: TenantTx, actor: Actor, input: CheckoutInput)
       patientId: appt.patientId,
       dueHalalas: due,
       discountHalalas: discount,
+      manualDiscountHalalas: manualDiscount,
+      discountReason: manualDiscount > 0 ? reason.slice(0, 200) : null,
+      vatHalalas: vat,
+      vatMode,
       paidHalalas: paid,
       method: paid > 0 ? input.method : null,
       invoiceNumber: input.invoiceNumber?.trim() || null,
@@ -286,7 +322,17 @@ export async function checkOut(tx: TenantTx, actor: Actor, input: CheckoutInput)
     action: "visit.checkout",
     entityType: "appointment",
     entityId: appt.id,
-    metadata: { due, discount, paid, method: row.method, invoiceNumber: row.invoiceNumber },
+    metadata: {
+      due,
+      discount,
+      manualDiscount,
+      discountReason: row.discountReason,
+      vat,
+      vatMode,
+      paid,
+      method: row.method,
+      invoiceNumber: row.invoiceNumber,
+    },
   });
   return row;
 }

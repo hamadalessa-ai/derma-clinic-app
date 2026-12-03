@@ -7,6 +7,9 @@ import "server-only";
  * - visit_payment: reception's checkout of each of those visits — what was paid and how
  * - package_payment: each package payment recorded that day (cash / card / transfer)
  * - membership_discount: the member's discount taken off a visit at checkout (negative amount)
+ * - discount: reception's own discount at checkout, with its reason (negative amount)
+ * - vat: VAT added on top at checkout; vat_included: the VAT part of prices that include it
+ *   (information only — already inside the visit lines, don't add it again)
  * - membership_sale / membership_payment: memberships sold or renewed that day, and their payments
  * clinic_invoice_no: the invoice number reception typed at checkout (from the clinic's own system),
  * on the visit's lines and its payment line, so the two can be matched.
@@ -179,9 +182,61 @@ export async function dailyInvoicingCsv(
             ],
           ]
         : [];
+    const extra = (type: string, code: string, ar: string, en: string, halalas: number) => [
+      type,
+      day,
+      riyadhTime(co!.createdAt),
+      v.id.slice(0, 8),
+      v.branch,
+      v.fileNumber,
+      v.patientAr,
+      v.patientEn,
+      v.phone,
+      v.idNumber,
+      code,
+      ar,
+      en,
+      1,
+      v.doctor,
+      sar(halalas),
+      sar(halalas),
+      type,
+      invoice,
+    ];
+    const reason = co?.discountReason ? ` — ${co.discountReason}` : "";
+    const manual =
+      co && co.manualDiscountHalalas > 0
+        ? [
+            extra(
+              "discount",
+              "discount",
+              `خصم${reason}`,
+              `Discount${reason}`,
+              -co.manualDiscountHalalas,
+            ),
+          ]
+        : [];
+    const vat =
+      co && co.vatHalalas > 0
+        ? co.vatMode === "added"
+          ? [extra("vat", "vat", "ضريبة القيمة المضافة", "VAT", co.vatHalalas)]
+          : co.vatMode === "included"
+            ? [
+                extra(
+                  "vat_included",
+                  "vat_included",
+                  "منها ضريبة القيمة المضافة",
+                  "Of which VAT",
+                  co.vatHalalas,
+                ),
+              ]
+            : []
+        : [];
     const payment = co
       ? [
           ...discount,
+          ...manual,
+          ...vat,
           [
             "visit_payment",
             day,

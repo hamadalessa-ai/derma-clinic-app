@@ -280,7 +280,9 @@
     "photos_bad_area": "Choose the area and the angle.",
     "not_signed": "Only a signed note can be corrected.",
     "correction_closed": "This note was signed more than 7 days ago: add an addendum instead.",
-    "unchanged": "Nothing was changed."
+    "unchanged": "Nothing was changed.",
+    "visit_discount_too_big": "The discount is more than what is left to pay.",
+    "visit_discount_reason_needed": "Write the reason for the discount."
   },
   "deviceTypes": {
     "hair_removal_laser": "Hair removal laser",
@@ -2029,7 +2031,17 @@
     "notSent": "Not sent ({reason}).",
     "memberDiscount": "{plan}: {percent}% member discount",
     "alsoSend": "Also send the care instructions on WhatsApp",
-    "bookAll": "Book all {count}"
+    "bookAll": "Book all {count}",
+    "discount": "Discount",
+    "discountKind": "Discount in SAR or %",
+    "discountReason": "Reason",
+    "discountReasonHint": "e.g. friend of the doctor, long wait",
+    "discountTooBig": "The discount is more than what is left to pay.",
+    "discountReasonNeeded": "Write the reason for the discount (kept in the record).",
+    "addDiscount": "Add a discount",
+    "vatAdded": "VAT {percent}%",
+    "vatIncluded": "Of which VAT ({percent}%)",
+    "toPay": "To pay"
   },
   "care": {
     "title": "Your instructions, {name}",
@@ -2484,5 +2496,22 @@
     "dayFirst": "Day first",
     "monthFirst": "Month first",
     "why": "Both readings are possible, so we ask instead of guessing: a wrong guess would put dates on the wrong day."
+  },
+  "vat": {
+    "title": "VAT",
+    "hint": "How VAT appears at checkout and in the daily invoicing file. Your official tax invoice stays in your own invoicing system.",
+    "mode": {
+      "none": "No VAT",
+      "included": "Prices include VAT",
+      "added": "VAT added on top"
+    },
+    "modeHint": {
+      "none": "Checkout shows the prices as they are.",
+      "included": "The total stays the same; checkout shows how much of it is VAT.",
+      "added": "VAT is added to the total after any discount."
+    },
+    "rate": "Rate",
+    "save": "Save",
+    "saved": "VAT setting saved."
   }
 }

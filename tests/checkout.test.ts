@@ -194,6 +194,12 @@ describe("checkout", () => {
     const token = careToken(DERMA, a.id);
     expect(parseCareToken(DERMA, token)).toBe(a.id);
     expect(parseCareToken(LAMSA, token)).toBeNull(); // bound to the clinic
-    expect(parseCareToken(DERMA, token.slice(0, -1) + "x")).toBeNull();
+    // Change the signature's FIRST character (the last one can carry unused base64 bits,
+    // so changing it doesn't always change the signature).
+    const dot = token.lastIndexOf(".");
+    const flipped = token[dot + 1] === "A" ? "B" : "A";
+    expect(
+      parseCareToken(DERMA, token.slice(0, dot + 1) + flipped + token.slice(dot + 2)),
+    ).toBeNull();
   });
 });

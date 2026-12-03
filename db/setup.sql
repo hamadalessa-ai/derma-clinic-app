@@ -1309,6 +1309,14 @@ CREATE TABLE "clinical_note_versions" (
 ALTER TABLE "clinical_notes" ADD COLUMN "corrected_at" timestamp with time zone;
 ALTER TABLE "clinical_note_versions" ADD CONSTRAINT "clinical_note_versions_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "clinical_note_versions" ADD CONSTRAINT "clinical_note_versions_note_fk" FOREIGN KEY ("tenant_id","note_id") REFERENCES "public"."clinical_notes"("tenant_id","id") ON DELETE no action ON UPDATE no action;
+-- 0026_huge_rage.sql
+ALTER TABLE "tenant_settings" ADD COLUMN "vat_mode" text DEFAULT 'none' NOT NULL;
+ALTER TABLE "tenant_settings" ADD COLUMN "vat_percent" smallint DEFAULT 15 NOT NULL;
+ALTER TABLE "visit_checkouts" ADD COLUMN "manual_discount_halalas" integer DEFAULT 0 NOT NULL;
+ALTER TABLE "visit_checkouts" ADD COLUMN "discount_reason" text;
+ALTER TABLE "visit_checkouts" ADD COLUMN "vat_halalas" integer DEFAULT 0 NOT NULL;
+ALTER TABLE "visit_checkouts" ADD COLUMN "vat_mode" text DEFAULT 'none' NOT NULL;
+ALTER TABLE "visit_checkouts" ADD CONSTRAINT "visit_checkouts_manual_discount" CHECK ("visit_checkouts"."manual_discount_halalas" >= 0 and "visit_checkouts"."vat_halalas" >= 0 and ("visit_checkouts"."manual_discount_halalas" = 0 or length(trim("visit_checkouts"."discount_reason")) >= 2) and "visit_checkouts"."vat_mode" in ('none', 'included', 'added'));
 
 -- ─── STEP 2b: BOOKING RULES (db/booking.sql) ────────────────────────────────
 -- ════════════════════════════════════════════════════════════════════════════
