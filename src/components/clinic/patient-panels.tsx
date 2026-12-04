@@ -665,6 +665,7 @@ function NoteCard({
               />
             )}
             <Textarea
+              dir="auto"
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder={t("placeholder")}
@@ -739,6 +740,7 @@ function NoteCard({
         ) : correcting ? (
           <div className="flex flex-col gap-2" data-testid="note-correct-form">
             <Textarea
+              dir="auto"
               value={body}
               onChange={(e) => setBody(e.target.value)}
               className="min-h-40"
@@ -774,7 +776,7 @@ function NoteCard({
             </div>
           </div>
         ) : (
-          <p className="text-sm leading-7 whitespace-pre-line">{note.body}</p>
+          <p dir="auto" className="text-sm leading-7 whitespace-pre-line">{note.body}</p>
         )}
         {note.canCorrect && !correcting && (
           <Button
@@ -805,7 +807,7 @@ function NoteCard({
                       date: formatDualDate(new Date(v.createdAt), locale, "medium"),
                     })}
                   </div>
-                  <p className="whitespace-pre-line">{v.body}</p>
+                  <p dir="auto" className="whitespace-pre-line">{v.body}</p>
                 </div>
               ))}
             </div>
@@ -826,12 +828,13 @@ function NoteCard({
             <div className="text-muted-foreground text-xs">
               {t("addendum")} · {a.authorName} · {a.createdAt.slice(0, 10)}
             </div>
-            <p className="whitespace-pre-line">{a.body}</p>
+            <p dir="auto" className="whitespace-pre-line">{a.body}</p>
           </div>
         ))}
         {note.status === "signed" && canWrite && (
           <div className="flex flex-col gap-2">
             <Textarea
+              dir="auto"
               value={addendum}
               onChange={(e) => setAddendum(e.target.value)}
               className="min-h-16"
