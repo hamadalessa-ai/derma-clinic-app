@@ -20,6 +20,7 @@ export const TEMPLATE_KINDS = [
   "visit_instructions",
   "lab_ready",
   "membership_renewal",
+  "waitlist_offer",
   "arrival_invite",
   "room_call",
   "verification_code",
@@ -197,6 +198,17 @@ export const TEMPLATES: Record<TemplateKind, TemplateDefinition> = {
       "مرحبًا {patient_first_name}، تنتهي عضويتك ({plan_name}) يوم {end_date}. جدّدها في زيارتك القادمة أو ردّ على هذه الرسالة وسنساعدك.",
     bodyEn:
       "Hello {patient_first_name}, your {plan_name} membership ends on {end_date}. Renew it at your next visit, or reply to this message and we'll help.",
+    buttons: [],
+    canDisable: true,
+  },
+  waitlist_offer: {
+    kind: "waitlist_offer",
+    metaName: "waitlist_time_available",
+    variables: ["patient_first_name", "service", "doctor", "date", "time", "booking_link"],
+    bodyAr:
+      "مرحبًا {patient_first_name}، أصبح هناك موعد متاح لـ{service} مع {doctor} يوم {date} الساعة {time}. احجزه من هنا: {booking_link} — الموعد لأول من يحجزه. أو ردّ على هذه الرسالة.",
+    bodyEn:
+      "Hello {patient_first_name}, a time is now free for {service} with {doctor} on {date} at {time}. Book it here: {booking_link} — it goes to whoever books first. Or reply to this message.",
     buttons: [],
     canDisable: true,
   },

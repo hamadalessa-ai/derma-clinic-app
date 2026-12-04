@@ -22,3 +22,10 @@ export function timeOptions(start = 10 * 60, end = 20 * 60, step = 15) {
   for (let m = start; m < end; m += step) out.push(hhmm(m));
   return out;
 }
+
+/** "2026-12-04" + 14 → "2026-12-18" (calendar days). */
+export function addDaysTo(day: string, n: number) {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}

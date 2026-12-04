@@ -13,11 +13,13 @@ import { z } from "zod";
 import { withTenant, type TenantTx } from "@/db/tenant";
 import { getLocale } from "next-intl/server";
 import { audit } from "@/lib/audit";
-import { appointments, patients } from "@/db/schema";
+import { appointments, patients, services } from "@/db/schema";
 import {
   bookOnline,
+  BookingError,
   cancelByPatient,
   findOnlineSlots,
+  getSettings,
   moveByPatient,
   patientFamilyIds,
   rescheduleOptions,
@@ -38,6 +40,8 @@ import {
 } from "@/lib/portal/session";
 import { notifyLater } from "@/lib/push/notify";
 import { whatsappLater } from "@/lib/whatsapp/later";
+import { offerFreedTimes } from "@/lib/waitlist/offers";
+import { joinWaitlistOnline, TIME_PREFS } from "@/lib/waitlist/waitlist";
 import { sendBookingConfirmation } from "@/lib/whatsapp/outbox";
 import { sendMessage } from "@/lib/whatsapp/send";
 import { appBaseUrl } from "@/lib/whatsapp/config";
@@ -222,6 +226,61 @@ export async function confirmBookingAction(input: z.input<typeof bookingConfirm>
       startsAt: result.appt.startsAt.toISOString(),
       practitionerId: result.appt.practitionerId,
     };
+  });
+}
+
+const waitlistJoin = z.object({
+  branchId: z.uuid(),
+  serviceId: z.uuid(),
+  practitionerId: z.uuid().nullable(),
+  fromDay: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  toDay: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  timePref: z.enum(TIME_PREFS),
+  fullName: z.string().trim().min(3).max(80),
+  phone,
+  patientGender: z.enum(["male", "female"]),
+  /** The offer comes on WhatsApp: joining needs the patient's yes. */
+  whatsappOptIn: z.literal(true),
+  website: z.string().max(200).optional(),
+});
+
+/**
+ * "Tell me when a time opens": the patient joins the waiting list from /book. Only for a mobile
+ * verified in this browser (the same code step as booking); one open entry per service.
+ */
+export async function joinWaitlistAction(input: z.input<typeof waitlistJoin>) {
+  return publicAction(async (tenant) => {
+    const v = parse(waitlistJoin, input);
+    if (v.website) throw new PublicError("code_expired");
+    if ((await verifiedPhone(tenant.id)) !== v.phone) throw new PublicError("code_expired");
+    await withTenant(tenant.id, async (tx) => {
+      if (!(await getSettings(tx)).onlineBookingEnabled) throw new BookingError("online_disabled");
+      // Only what the online page offers.
+      const [svc] = await tx
+        .select({ online: services.onlineBookable })
+        .from(services)
+        .where(eq(services.id, v.serviceId));
+      if (!svc?.online) throw new BookingError("not_online");
+      const { patient } = await findOrCreateOnlinePatient(tx, {
+        tenantId: tenant.id,
+        filePrefix: tenant.slug.charAt(0).toUpperCase(),
+        phone: v.phone,
+        fullName: v.fullName,
+        gender: v.patientGender,
+      });
+      await recordWhatsappChoice(tx, patient.id, true, await getLocale());
+      await joinWaitlistOnline(tx, {
+        branchId: v.branchId,
+        patientId: patient.id,
+        serviceId: v.serviceId,
+        practitionerId: v.practitionerId,
+        fromDay: v.fromDay,
+        toDay: v.toDay,
+        timePref: v.timePref,
+      });
+    });
+    whatsappLater(() => offerFreedTimes(tenant.id));
+    return null;
   });
 }
 

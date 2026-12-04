@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Book · احجز" };
 export default async function BookPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string; mode?: string; doctor?: string }>;
+  searchParams: Promise<{ service?: string; mode?: string; doctor?: string; day?: string }>;
 }) {
   const sp = await searchParams;
   const tenant = await getCurrentTenant();
@@ -40,6 +40,8 @@ export default async function BookPage({
     serviceId: sp.service && UUID.test(sp.service) ? sp.service : undefined,
     mode,
     doctorId: sp.doctor && UUID.test(sp.doctor) ? sp.doctor : undefined,
+    // From a waiting-list offer: that day opens with its free times.
+    day: sp.day && /^\d{4}-\d{2}-\d{2}$/.test(sp.day) ? sp.day : undefined,
   };
   const today = todayRiyadh();
   const days = Array.from({ length: catalog.settings.horizonDays + 1 }, (_, i) =>

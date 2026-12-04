@@ -316,6 +316,56 @@ try {
 } catch (e) {
   console.error("two-step verification screenshots failed:", e);
 }
+// Waiting list: reception's page (Arabic, desktop + phone), "Add", "Book" from the list, and the
+// patient's "Tell me when a time opens" on /book.
+try {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "ar", url: BASE }]);
+  const page = await context.newPage();
+  await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+  await page.locator('input[type="email"]').fill("reception.riyadh1@derma.demo");
+  await page.locator('input[type="password"]').fill(process.env.DEMO_PASSWORD ?? "Demo-Local-2026");
+  await page.locator('button[type="submit"]').click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 20000 });
+  await page.goto(`${BASE}/calendar?view=flow`, { waitUntil: "networkidle" });
+  await page.screenshot({ path: "screenshots/waitlist-ar-tab.png" });
+  await page.goto(`${BASE}/waitlist`, { waitUntil: "networkidle" });
+  await page.screenshot({ path: "screenshots/waitlist-ar.png", fullPage: true });
+  await page.getByTestId("waitlist-add").click();
+  await page.getByTestId("waitlist-search").fill("D-0011");
+  await page.getByTestId("waitlist-hit").first().click();
+  await page.getByTestId("waitlist-form").waitFor({ timeout: 15000 });
+  await page.screenshot({ path: "screenshots/waitlist-ar-add.png" });
+  await page.keyboard.press("Escape");
+  await page.getByTestId("waitlist-book").first().click();
+  await page.getByTestId("slot-picker").waitFor({ timeout: 15000 });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: "screenshots/waitlist-ar-book.png" });
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/waitlist`, { waitUntil: "networkidle" });
+  await page.screenshot({ path: "screenshots/waitlist-ar-phone.png", fullPage: true });
+  await context.close();
+
+  const pub = await browser.newContext({ ...devices["iPhone 13"], timezoneId: "Asia/Riyadh" });
+  await pub.addCookies([{ name: "NEXT_LOCALE", value: "ar", url: BASE }]);
+  const p = await pub.newPage();
+  await p.goto(`${BASE}/book`, { waitUntil: "networkidle" });
+  if (await p.getByTestId("step-branch").count()) {
+    await p.getByTestId("step-branch").locator("button").first().click();
+  }
+  await p.locator("[data-service]").first().click();
+  await p.getByTestId("doctor-any").click();
+  await p.locator("[data-day]:not([disabled])").nth(1).click();
+  await p.getByTestId("waitlist-open").click();
+  await p.getByTestId("waitlist-join").waitFor({ timeout: 15000 });
+  await p.getByTestId("waitlist-join").scrollIntoViewIfNeeded();
+  await p.screenshot({ path: "screenshots/waitlist-ar-join-phone.png", fullPage: true });
+  await pub.close();
+  console.log("waiting list: OK");
+} catch (e) {
+  console.error("waiting list screenshots failed:", e);
+}
 // Branded "page not found".
 try {
   const ctx404 = await browser.newContext({ viewport: { width: 1280, height: 800 } });

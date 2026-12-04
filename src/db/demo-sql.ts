@@ -680,6 +680,7 @@ export function demoSql(): string {
   out.push(membershipRows());
   out.push(labRows());
   out.push(photoRows());
+  out.push(waitlistRows());
   out.push(platformBillingRows());
   // Support access given once in each clinic, long expired (so the isolation tests cover the table).
   for (const slug of ["derma", "lamsa"] as const) {
@@ -1719,6 +1720,66 @@ function photoRows(): string {
         taken_on: day(-5),
         note: null,
         taken_by_user_id: "usr_lamsa-dr-mona",
+      },
+    ]),
+  ].join("\n");
+}
+
+/**
+ * Waiting list (FAKE): three Derma patients waiting (one joined online, one for the dentist),
+ * one in Lamsa (isolation tests). Dates count from the setup day, like the memberships.
+ */
+function waitlistRows(): string {
+  const tenant = demoId("tenant:derma");
+  const ref = (kind: string, key: string) => demoId(`derma:${kind}:${key}`);
+  const lamsa = demoId("tenant:lamsa");
+  const lref = (kind: string, key: string) => demoId(`lamsa:${kind}:${key}`);
+  const day = (n: number) => raw(`${ANCHOR} + ${n}`);
+  const row = (
+    file: string,
+    service: string,
+    doctor: string | null,
+    from: number,
+    to: number,
+    timePref: string,
+    source: "staff" | "online",
+    hoursAgo: number,
+  ) => ({
+    tenant_id: tenant,
+    branch_id: ref("branch", "riyadh"),
+    patient_id: ref("patient", file),
+    service_id: ref("service", service),
+    practitioner_id: doctor ? ref("member", doctor) : null,
+    from_day: day(from),
+    to_day: day(to),
+    time_pref: timePref,
+    note: null,
+    source,
+    status: "waiting",
+    created_by_user_id: source === "staff" ? "usr_derma-rec-ruh1" : null,
+    created_at: raw(`now() - interval '${hoursAgo} hours'`),
+  });
+  return [
+    insert("waitlist_entries", [
+      row("D-0019", "botox", "derma-dr-sara", 1, 7, "evening", "staff", 26),
+      row("D-0027", "laser_hair_removal", null, 0, 14, "any", "online", 20),
+      row("D-0016", "dental_consultation", "derma-dr-nawaf", 1, 10, "morning", "staff", 3),
+    ]),
+    insert("waitlist_entries", [
+      {
+        tenant_id: lamsa,
+        branch_id: lref("branch", "dammam"),
+        patient_id: lref("patient", "L-0002"),
+        service_id: lref("service", "facial_treatment"),
+        practitioner_id: null,
+        from_day: day(1),
+        to_day: day(14),
+        time_pref: "any",
+        note: null,
+        source: "staff",
+        status: "waiting",
+        created_by_user_id: "usr_lamsa-admin",
+        created_at: raw("now()"),
       },
     ]),
   ].join("\n");

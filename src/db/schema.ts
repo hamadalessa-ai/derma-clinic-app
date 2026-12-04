@@ -683,6 +683,7 @@ export const TENANT_TABLES = [
   "lab_values",
   "lab_requests",
   "clinical_photos",
+  "waitlist_entries",
 ] as const;
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -2622,3 +2623,81 @@ export const clinicalPhotos = pgTable(
     }),
   ],
 );
+
+// ─── Waiting list ────────────────────────────────────────────────────────────
+
+/**
+ * A patient waiting for a time that wasn't free: a service, a doctor (or any), a date range and a
+ * time of day. Added by reception or by the patient online (verified mobile). When a matching time
+ * frees up, the first few waiting patients get a WhatsApp offer with a booking link; whoever books
+ * first gets it. Booking that service closes the entry ("booked"); a passed date range → "expired".
+ */
+export const waitlistEntries = pgTable(
+  "waitlist_entries",
+  {
+    id: id(),
+    tenantId: tenantId().references(() => tenants.id, { onDelete: "cascade" }),
+    branchId: uuid("branch_id").notNull(),
+    patientId: uuid("patient_id").notNull(),
+    serviceId: uuid("service_id").notNull(),
+    /** Null = any doctor who does the service. */
+    practitionerId: uuid("practitioner_id"),
+    fromDay: date("from_day").notNull(),
+    toDay: date("to_day").notNull(),
+    /** any | morning (before 13:00) | evening (from 13:00). */
+    timePref: text("time_pref").notNull().default("any"),
+    note: text("note"),
+    /** staff | online */
+    source: text("source").notNull(),
+    /** waiting | booked | removed | expired */
+    status: text("status").notNull().default("waiting"),
+    appointmentId: uuid("appointment_id"),
+    offers: integer("offers").notNull().default(0),
+    lastOfferedAt: timestamp("last_offered_at", { withTimezone: true }),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    createdByUserId: text("created_by_user_id"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    unique("waitlist_entries_tenant_id_id_key").on(t.tenantId, t.id),
+    index("waitlist_entries_status_idx").on(t.tenantId, t.status, t.toDay),
+    // One open entry per patient and service (joining again updates it).
+    uniqueIndex("waitlist_entries_one_waiting")
+      .on(t.tenantId, t.patientId, t.serviceId)
+      .where(sql`${t.status} = 'waiting'`),
+    check("waitlist_entries_dates", sql`${t.toDay} >= ${t.fromDay}`),
+    check("waitlist_entries_time_pref", sql`${t.timePref} in ('any', 'morning', 'evening')`),
+    check("waitlist_entries_source", sql`${t.source} in ('staff', 'online')`),
+    check(
+      "waitlist_entries_status",
+      sql`${t.status} in ('waiting', 'booked', 'removed', 'expired')`,
+    ),
+    foreignKey({
+      name: "waitlist_entries_branch_fk",
+      columns: [t.tenantId, t.branchId],
+      foreignColumns: [branches.tenantId, branches.id],
+    }),
+    foreignKey({
+      name: "waitlist_entries_patient_fk",
+      columns: [t.tenantId, t.patientId],
+      foreignColumns: [patients.tenantId, patients.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "waitlist_entries_service_fk",
+      columns: [t.tenantId, t.serviceId],
+      foreignColumns: [services.tenantId, services.id],
+    }),
+    foreignKey({
+      name: "waitlist_entries_practitioner_fk",
+      columns: [t.tenantId, t.practitionerId],
+      foreignColumns: [tenantMembers.tenantId, tenantMembers.id],
+    }),
+    foreignKey({
+      name: "waitlist_entries_appointment_fk",
+      columns: [t.tenantId, t.appointmentId],
+      foreignColumns: [appointments.tenantId, appointments.id],
+    }),
+  ],
+);
+export type WaitlistEntry = typeof waitlistEntries.$inferSelect;

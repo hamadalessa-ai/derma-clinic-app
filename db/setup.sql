@@ -1321,6 +1321,41 @@ ALTER TABLE "visit_checkouts" ADD CONSTRAINT "visit_checkouts_manual_discount" C
 ALTER TABLE "tenant_settings" ADD COLUMN "require_two_factor" boolean DEFAULT false NOT NULL;
 -- 0028_clever_luke_cage.sql
 ALTER TABLE "tenant_settings" ADD COLUMN "checkout_enabled" boolean DEFAULT true NOT NULL;
+-- 0029_third_starbolt.sql
+CREATE TABLE "waitlist_entries" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"tenant_id" uuid NOT NULL,
+	"branch_id" uuid NOT NULL,
+	"patient_id" uuid NOT NULL,
+	"service_id" uuid NOT NULL,
+	"practitioner_id" uuid,
+	"from_day" date NOT NULL,
+	"to_day" date NOT NULL,
+	"time_pref" text DEFAULT 'any' NOT NULL,
+	"note" text,
+	"source" text NOT NULL,
+	"status" text DEFAULT 'waiting' NOT NULL,
+	"appointment_id" uuid,
+	"offers" integer DEFAULT 0 NOT NULL,
+	"last_offered_at" timestamp with time zone,
+	"closed_at" timestamp with time zone,
+	"created_by_user_id" text,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "waitlist_entries_tenant_id_id_key" UNIQUE("tenant_id","id"),
+	CONSTRAINT "waitlist_entries_dates" CHECK ("waitlist_entries"."to_day" >= "waitlist_entries"."from_day"),
+	CONSTRAINT "waitlist_entries_time_pref" CHECK ("waitlist_entries"."time_pref" in ('any', 'morning', 'evening')),
+	CONSTRAINT "waitlist_entries_source" CHECK ("waitlist_entries"."source" in ('staff', 'online')),
+	CONSTRAINT "waitlist_entries_status" CHECK ("waitlist_entries"."status" in ('waiting', 'booked', 'removed', 'expired'))
+);
+ALTER TABLE "waitlist_entries" ADD CONSTRAINT "waitlist_entries_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "waitlist_entries" ADD CONSTRAINT "waitlist_entries_branch_fk" FOREIGN KEY ("tenant_id","branch_id") REFERENCES "public"."branches"("tenant_id","id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "waitlist_entries" ADD CONSTRAINT "waitlist_entries_patient_fk" FOREIGN KEY ("tenant_id","patient_id") REFERENCES "public"."patients"("tenant_id","id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "waitlist_entries" ADD CONSTRAINT "waitlist_entries_service_fk" FOREIGN KEY ("tenant_id","service_id") REFERENCES "public"."services"("tenant_id","id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "waitlist_entries" ADD CONSTRAINT "waitlist_entries_practitioner_fk" FOREIGN KEY ("tenant_id","practitioner_id") REFERENCES "public"."tenant_members"("tenant_id","id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "waitlist_entries" ADD CONSTRAINT "waitlist_entries_appointment_fk" FOREIGN KEY ("tenant_id","appointment_id") REFERENCES "public"."appointments"("tenant_id","id") ON DELETE no action ON UPDATE no action;
+CREATE INDEX "waitlist_entries_status_idx" ON "waitlist_entries" USING btree ("tenant_id","status","to_day");
+CREATE UNIQUE INDEX "waitlist_entries_one_waiting" ON "waitlist_entries" USING btree ("tenant_id","patient_id","service_id") WHERE "waitlist_entries"."status" = 'waiting';
 
 -- ─── STEP 2b: BOOKING RULES (db/booking.sql) ────────────────────────────────
 -- ════════════════════════════════════════════════════════════════════════════
@@ -2035,6 +2070,7 @@ Will you come?', 'appointment_reminder', 'utility'),
   ('98ffe61e-4e6e-5cfa-b5ec-e058c0721602', 'visit_instructions', true, 'مرحبًا {patient_first_name}، شكرًا لزيارتك. تعليمات ما بعد الزيارة ومواعيدك القادمة هنا: {care_link}', 'Hello {patient_first_name}, thank you for your visit. Your after-visit instructions and next appointments are here: {care_link}', 'visit_instructions', 'utility'),
   ('98ffe61e-4e6e-5cfa-b5ec-e058c0721602', 'lab_ready', true, 'مرحبًا {patient_first_name}، وصل {work} الخاص بك من المعمل. احجز موعد التركيب من هنا: {booking_link} أو ردّ على هذه الرسالة.', 'Hello {patient_first_name}, your {work} is back from the lab. Book your fitting here: {booking_link} or reply to this message.', 'lab_work_ready', 'utility'),
   ('98ffe61e-4e6e-5cfa-b5ec-e058c0721602', 'membership_renewal', true, 'مرحبًا {patient_first_name}، تنتهي عضويتك ({plan_name}) يوم {end_date}. جدّدها في زيارتك القادمة أو ردّ على هذه الرسالة وسنساعدك.', 'Hello {patient_first_name}, your {plan_name} membership ends on {end_date}. Renew it at your next visit, or reply to this message and we''ll help.', 'membership_renewal', 'utility'),
+  ('98ffe61e-4e6e-5cfa-b5ec-e058c0721602', 'waitlist_offer', true, 'مرحبًا {patient_first_name}، أصبح هناك موعد متاح لـ{service} مع {doctor} يوم {date} الساعة {time}. احجزه من هنا: {booking_link} — الموعد لأول من يحجزه. أو ردّ على هذه الرسالة.', 'Hello {patient_first_name}, a time is now free for {service} with {doctor} on {date} at {time}. Book it here: {booking_link} — it goes to whoever books first. Or reply to this message.', 'waitlist_time_available', 'utility'),
   ('98ffe61e-4e6e-5cfa-b5ec-e058c0721602', 'arrival_invite', true, 'مرحبًا {patient_first_name}، {appointment} اليوم الساعة {time} مع {doctor} في {branch}.
 {consent_note}
 عند وصولك للعيادة اضغط «وصلت» لتسجيل حضورك.', 'Hello {patient_first_name}, {appointment} is today at {time} with {doctor} at {branch}.
@@ -2222,6 +2258,7 @@ Will you come?', 'appointment_reminder', 'utility'),
   ('55d937e8-cf0c-583b-871e-f90fbc8af348', 'visit_instructions', true, 'مرحبًا {patient_first_name}، شكرًا لزيارتك. تعليمات ما بعد الزيارة ومواعيدك القادمة هنا: {care_link}', 'Hello {patient_first_name}, thank you for your visit. Your after-visit instructions and next appointments are here: {care_link}', 'visit_instructions', 'utility'),
   ('55d937e8-cf0c-583b-871e-f90fbc8af348', 'lab_ready', true, 'مرحبًا {patient_first_name}، وصل {work} الخاص بك من المعمل. احجز موعد التركيب من هنا: {booking_link} أو ردّ على هذه الرسالة.', 'Hello {patient_first_name}, your {work} is back from the lab. Book your fitting here: {booking_link} or reply to this message.', 'lab_work_ready', 'utility'),
   ('55d937e8-cf0c-583b-871e-f90fbc8af348', 'membership_renewal', true, 'مرحبًا {patient_first_name}، تنتهي عضويتك ({plan_name}) يوم {end_date}. جدّدها في زيارتك القادمة أو ردّ على هذه الرسالة وسنساعدك.', 'Hello {patient_first_name}, your {plan_name} membership ends on {end_date}. Renew it at your next visit, or reply to this message and we''ll help.', 'membership_renewal', 'utility'),
+  ('55d937e8-cf0c-583b-871e-f90fbc8af348', 'waitlist_offer', true, 'مرحبًا {patient_first_name}، أصبح هناك موعد متاح لـ{service} مع {doctor} يوم {date} الساعة {time}. احجزه من هنا: {booking_link} — الموعد لأول من يحجزه. أو ردّ على هذه الرسالة.', 'Hello {patient_first_name}, a time is now free for {service} with {doctor} on {date} at {time}. Book it here: {booking_link} — it goes to whoever books first. Or reply to this message.', 'waitlist_time_available', 'utility'),
   ('55d937e8-cf0c-583b-871e-f90fbc8af348', 'arrival_invite', true, 'مرحبًا {patient_first_name}، {appointment} اليوم الساعة {time} مع {doctor} في {branch}.
 {consent_note}
 عند وصولك للعيادة اضغط «وصلت» لتسجيل حضورك.', 'Hello {patient_first_name}, {appointment} is today at {time} with {doctor} at {branch}.
@@ -2878,6 +2915,14 @@ insert into public.clinical_photos (id, tenant_id, patient_id, appointment_id, f
   ('1bade5aa-27ce-5e84-86c4-b219f31d0e18', '98ffe61e-4e6e-5cfa-b5ec-e058c0721602', '5f737b56-5bee-54f6-b3a7-095e399e958a', null, 'f9ab78d7-ffa6-589f-ad73-a09b7c3316d5', 'forehead', 'front', (select demo_anchor from pg_temp.setup_params) + -3, 'After session 4', 'usr_derma-dr-faisal'),
   ('2a7a8d6e-5047-52ab-8522-45aeda3e35d4', '55d937e8-cf0c-583b-871e-f90fbc8af348', '8b3cfb23-e56f-5ba5-bde4-1cc6fb74cea0', null, 'c4003b72-a02f-52f0-bf20-7bd78c98bf09', 'face', 'front', (select demo_anchor from pg_temp.setup_params) + -5, null, 'usr_lamsa-dr-mona');
 
+insert into public.waitlist_entries (tenant_id, branch_id, patient_id, service_id, practitioner_id, from_day, to_day, time_pref, note, source, status, created_by_user_id, created_at) values
+  ('98ffe61e-4e6e-5cfa-b5ec-e058c0721602', '476edfa8-32de-5660-8aad-64aef84f81c4', '0c224c98-8aa4-51cf-bd9b-cd9ee7b721f1', 'f81befe7-9561-50af-adc9-2553e96b6277', '56811db4-8b1a-522c-9015-7dce6ade7d82', (select demo_anchor from pg_temp.setup_params) + 1, (select demo_anchor from pg_temp.setup_params) + 7, 'evening', null, 'staff', 'waiting', 'usr_derma-rec-ruh1', now() - interval '26 hours'),
+  ('98ffe61e-4e6e-5cfa-b5ec-e058c0721602', '476edfa8-32de-5660-8aad-64aef84f81c4', '2c336e9a-1d9e-5145-ac59-0067ce5f2b93', '901925ea-47ec-5bdd-bc69-bab97d91b50b', null, (select demo_anchor from pg_temp.setup_params) + 0, (select demo_anchor from pg_temp.setup_params) + 14, 'any', null, 'online', 'waiting', null, now() - interval '20 hours'),
+  ('98ffe61e-4e6e-5cfa-b5ec-e058c0721602', '476edfa8-32de-5660-8aad-64aef84f81c4', '6da3c84d-b21a-518f-a656-be957c5b0247', 'a7adbba3-0d21-5f76-8e0a-1c1b29bc1921', '08e310c0-a3d8-5130-a29d-751ad096ff00', (select demo_anchor from pg_temp.setup_params) + 1, (select demo_anchor from pg_temp.setup_params) + 10, 'morning', null, 'staff', 'waiting', 'usr_derma-rec-ruh1', now() - interval '3 hours');
+
+insert into public.waitlist_entries (tenant_id, branch_id, patient_id, service_id, practitioner_id, from_day, to_day, time_pref, note, source, status, created_by_user_id, created_at) values
+  ('55d937e8-cf0c-583b-871e-f90fbc8af348', '582af1ea-4eca-5c50-bef7-54515ca85695', '8b3cfb23-e56f-5ba5-bde4-1cc6fb74cea0', 'dcb65889-a26a-5ec3-91a0-24f7df649c95', null, (select demo_anchor from pg_temp.setup_params) + 1, (select demo_anchor from pg_temp.setup_params) + 14, 'any', null, 'staff', 'waiting', 'usr_lamsa-admin', now());
+
 insert into public.platform_statements (id, tenant_id, number, period_start, period_end, amount_halalas, vat_halalas, total_halalas, due_on, status, paid_at, note, created_by) values
   ('960d71fe-eec4-5a5b-851e-a09ce63d2333', '98ffe61e-4e6e-5cfa-b5ec-e058c0721602', 'DERMA-DEMO-1', (date_trunc('month', (now() at time zone 'Asia/Riyadh')::date) - interval '1 month')::date, (date_trunc('month', (now() at time zone 'Asia/Riyadh')::date)::date - 1), 100000, 15000, 115000, ((date_trunc('month', (now() at time zone 'Asia/Riyadh')::date) - interval '1 month')::date + 7), 'paid', ((date_trunc('month', (now() at time zone 'Asia/Riyadh')::date) - interval '1 month')::date + 3)::timestamptz, 'Sample', 'usr_platform-owner'),
   ('9aa6cb6f-2bd3-5269-82f6-90213377f8c1', '98ffe61e-4e6e-5cfa-b5ec-e058c0721602', 'DERMA-DEMO-2', date_trunc('month', (now() at time zone 'Asia/Riyadh')::date)::date, ((date_trunc('month', (now() at time zone 'Asia/Riyadh')::date)::date + interval '1 month')::date - 1), 100000, 15000, 115000, ((now() at time zone 'Asia/Riyadh')::date + 10), 'issued', null, 'Sample', 'usr_platform-owner');
@@ -3267,6 +3312,8 @@ grant update (done_report_id, done_at, cancelled_at) on public.lab_requests to c
 -- Clinical photos: added, never edited; a wrong one is only voided.
 grant select, insert on public.clinical_photos to clinic_app;
 grant update (voided_at, voided_by_user_id, void_reason) on public.clinical_photos to clinic_app;
+-- Waiting list: entries change status (booked / removed / expired) and record offers; never deleted.
+grant select, insert, update on public.waitlist_entries to clinic_app;
 grant select, insert on public.patient_memberships to clinic_app;
 grant update (cancelled_at, cancelled_by_user_id) on public.patient_memberships to clinic_app;
 -- Dates: only demo clinics ("Refresh demo week"); a trigger refuses it elsewhere (db/booking.sql).
@@ -3302,7 +3349,7 @@ begin
     'care_team', 'billing_items', 'visit_charges', 'visit_orders', 'visit_checkouts',
     'dental_chart_entries', 'dental_plan_items', 'lab_cases',
     'membership_plans', 'patient_memberships', 'membership_payments', 'membership_visits',
-    'lab_reports', 'lab_values', 'lab_requests', 'clinical_photos'
+    'lab_reports', 'lab_values', 'lab_requests', 'clinical_photos', 'waitlist_entries'
   ] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('alter table public.%I force row level security', t);
@@ -3319,7 +3366,7 @@ do $$
 declare
   t text;
 begin
-  foreach t in array array['appointments', 'time_blocks', 'reservations', 'reschedule_requests'] loop
+  foreach t in array array['appointments', 'time_blocks', 'reservations', 'reschedule_requests', 'waitlist_entries'] loop
     execute format(
       'create policy %I on public.%I as restrictive for all to clinic_app
          using (public.app_branch_allowed(branch_id))
@@ -3569,7 +3616,7 @@ begin
     'care_team', 'billing_items', 'visit_charges', 'visit_orders', 'visit_checkouts',
     'dental_chart_entries', 'dental_plan_items', 'lab_cases',
     'membership_plans', 'patient_memberships', 'membership_payments', 'membership_visits',
-    'lab_reports', 'lab_values', 'lab_requests', 'clinical_photos', 'users', 'sessions', 'accounts', 'verifications', 'two_factors', 'global_rate_hits'
+    'lab_reports', 'lab_values', 'lab_requests', 'clinical_photos', 'waitlist_entries', 'users', 'sessions', 'accounts', 'verifications', 'two_factors', 'global_rate_hits'
   ] loop
     rule := case
       when t = 'patients' then 'id = public.app_patient() or guardian_id = public.app_patient()'

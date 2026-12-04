@@ -160,6 +160,30 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
       ],
     },
     {
+      id: "waitlist",
+      titleAr: "قائمة الانتظار",
+      titleEn: "Waiting list",
+      link: { href: "/waitlist", permission: "waitlist:manage" },
+      steps: [
+        s(
+          "في نافذة الحجز، إذا لم يناسب المريضَ أيُّ موعد، اضغط «لا يناسبه موعد؟ أضِفه لقائمة الانتظار». اختر الخدمة والطبيب (أو أي طبيب) والتاريخين ووقت اليوم.",
+          'In the booking window, when no time suits the patient, press "No time suits? Add to waiting list". Choose the service, the doctor (or any), the dates and the time of day.',
+        ),
+        s(
+          "المرضى يستطيعون الانضمام بأنفسهم من صفحة الحجز: «أبلغني عند توفّر موعد».",
+          'Patients can also join themselves on the booking page: "Tell me when a time opens".',
+        ),
+        s(
+          "عند إلغاء موعد أو نقله، تصل لأوائل القائمة رسالة واتساب برابط الحجز، والموعد لأول من يحجزه. من يحجز يخرج من القائمة تلقائياً.",
+          "When a booking is cancelled or moved, the first in line get a WhatsApp message with a booking link; the time goes to whoever books first. Whoever books leaves the list automatically.",
+        ),
+        s(
+          "التقويم ← «قائمة الانتظار» يعرض من ينتظر بالترتيب، مع أزرار الحجز والاتصال وواتساب والإزالة.",
+          "Calendar → Waiting list shows who is waiting, in order, with Book, Call, WhatsApp and Remove.",
+        ),
+      ],
+    },
+    {
       id: "inbox",
       titleAr: "رسائل واتساب",
       titleEn: "WhatsApp messages",

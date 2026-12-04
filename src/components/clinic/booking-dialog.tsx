@@ -17,6 +17,7 @@ import { Choice } from "@/components/public/choice";
 import { FormError } from "./form-message";
 import { riyadhParts, timeOptions } from "./time";
 import { useAction } from "./use-action";
+import { WaitlistForm } from "./waitlist-form";
 
 export interface PickOption {
   id: string;
@@ -41,16 +42,26 @@ export function BookingDialog({
   services,
   doctors,
   defaults,
+  canWaitlist = false,
 }: {
   open: boolean;
   onClose: () => void;
   branchId: string;
   services: ServiceOption[];
   doctors: PickOption[];
-  defaults: { day: string; time?: string; doctorId?: string; patient?: PatientHit | null };
+  defaults: {
+    day: string;
+    time?: string;
+    doctorId?: string;
+    serviceId?: string;
+    patient?: PatientHit | null;
+  };
+  /** Reception: "No time suits? Add to the waiting list" (the window switches to that form). */
+  canWaitlist?: boolean;
 }) {
   const t = useTranslations("calendar");
   const tc = useTranslations("common");
+  const tw = useTranslations("waitlist");
   const locale = useLocale();
   const toast = useToast();
   const name = (o: { nameAr: string; nameEn: string | null }) =>
@@ -59,7 +70,9 @@ export function BookingDialog({
   const [patient, setPatient] = useState<PatientHit | null>(defaults.patient ?? null);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<PatientHit[]>([]);
-  const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
+  const [serviceId, setServiceId] = useState(defaults.serviceId ?? services[0]?.id ?? "");
+  /** The waiting-list form instead of booking. */
+  const [waiting, setWaiting] = useState(false);
   /** "" = any doctor (the first one free). From a calendar column: that doctor. */
   const [doctorId, setDoctorId] = useState(defaults.doctorId ?? "");
   const [day, setDay] = useState(defaults.day);
@@ -114,6 +127,23 @@ export function BookingDialog({
     return d ? name(d) : "";
   };
   const ready = !!patient && !!serviceId && (manual ? !!doctorId : !!chosen);
+
+  if (waiting && patient) {
+    return (
+      <Dialog open={open} onClose={onClose} title={tw("addTitle")} closeLabel={tc("close")}>
+        <p className="text-sm font-medium">{name(patient)}</p>
+        <WaitlistForm
+          branchId={branchId}
+          patient={patient}
+          services={services}
+          doctors={doctors}
+          defaults={{ serviceId, doctorId: doctorId || undefined, day }}
+          onDone={onClose}
+          onCancel={() => setWaiting(false)}
+        />
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onClose={onClose} title={t("newBooking")} closeLabel={tc("close")}>
@@ -252,16 +282,28 @@ export function BookingDialog({
               })}
             </div>
           )}
-          <button
-            type="button"
-            className="text-brand-strong self-start text-xs underline"
-            onClick={() => {
-              setManual(true);
-              if (!doctorId) setDoctorId(defaults.doctorId ?? doctors[0]?.id ?? "");
-            }}
-          >
-            {t("otherTime")}
-          </button>
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            <button
+              type="button"
+              className="text-brand-strong self-start text-xs underline"
+              onClick={() => {
+                setManual(true);
+                if (!doctorId) setDoctorId(defaults.doctorId ?? doctors[0]?.id ?? "");
+              }}
+            >
+              {t("otherTime")}
+            </button>
+            {canWaitlist && patient && (
+              <button
+                type="button"
+                className="text-brand-strong self-start text-xs underline"
+                onClick={() => setWaiting(true)}
+                data-testid="booking-to-waitlist"
+              >
+                {tw("noTimeSuits")}
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">

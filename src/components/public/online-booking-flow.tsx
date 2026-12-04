@@ -20,6 +20,7 @@ import type { Locale } from "@/i18n/config";
 import { formatGregorian, formatSAR } from "@/lib/format";
 import type { BookingCatalog } from "@/lib/online/catalog";
 import { Choice, Step } from "./choice";
+import { WaitlistJoin } from "./waitlist-join";
 
 type DoctorChoice =
   { kind: "any" } | { kind: "gender"; gender: "female" | "male" } | { kind: "doctor"; id: string };
@@ -47,8 +48,8 @@ export function OnlineBookingFlow({
   days: string[];
   /** Already verified in this browser (pass cookie or signed-in patient). */
   identity: BookingIdentity | null;
-  /** From the clinic website: a chosen visit type or service. */
-  initial?: { mode?: "clinic" | "video"; serviceId?: string; doctorId?: string };
+  /** From the clinic website (a visit type, service, doctor) or a waiting-list offer (+ the day). */
+  initial?: { mode?: "clinic" | "video"; serviceId?: string; doctorId?: string; day?: string };
 }) {
   const t = useTranslations("book");
   const te = useTranslations("errors");
@@ -106,7 +107,11 @@ export function OnlineBookingFlow({
   const [doctor, setDoctor] = useState<DoctorChoice | null>(
     wantedDoctor && initialService ? { kind: "doctor", id: wantedDoctor.id } : null,
   );
-  const [day, setDay] = useState<string | null>(null);
+  const [day, setDay] = useState<string | null>(
+    initial?.day && days.includes(initial.day) ? initial.day : null,
+  );
+  /** "Tell me when a time opens" (waiting list) is open under the times. */
+  const [joining, setJoining] = useState(false);
   const [slot, setSlot] = useState<Slot | null>(null);
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [details, setDetails] = useState({
@@ -224,6 +229,7 @@ export function OnlineBookingFlow({
   /** Changing an earlier step clears everything after it. */
   const reset = (from: "mode" | "branch" | "service" | "doctor" | "day" | "slot") => {
     setError(null);
+    setJoining(false);
     if (from === "mode" || from === "branch") setServiceId(null);
     if (["mode", "branch", "service"].includes(from)) setDoctor(null);
     if (["mode", "branch", "service", "doctor"].includes(from)) setDay(null);
@@ -563,6 +569,35 @@ export function OnlineBookingFlow({
                   ))}
                 </div>
               )}
+              {slots !== null &&
+                !slot &&
+                (joining ? (
+                  <WaitlistJoin
+                    branchId={
+                      (doctor?.kind === "doctor" &&
+                        catalog.doctors.find((d) => d.id === doctor.id)?.branchId) ||
+                      searchBranches[0]!
+                    }
+                    serviceId={serviceId!}
+                    practitionerId={doctor?.kind === "doctor" ? doctor.id : null}
+                    fromDay={day}
+                    identity={verified}
+                    onVerified={(id) => {
+                      setVerified(id);
+                      setDetails((d) => ({ ...d, phone: id.phone }));
+                    }}
+                    onCancel={() => setJoining(false)}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    className="text-brand-strong self-start text-sm underline underline-offset-2"
+                    onClick={() => setJoining(true)}
+                    data-testid="waitlist-open"
+                  >
+                    {slots.length === 0 ? t("waitlistNoTimes") : t("waitlistNoneSuit")}
+                  </button>
+                ))}
             </div>
           )}
         </Step>
