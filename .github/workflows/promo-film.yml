@@ -1,10 +1,13 @@
 # Promo film: pictures of one patient's journey (braces) in an SDC-branded copy of the demo, for
 # the promo video. Runs on a throwaway database inside the job (scripts/promo/sdc.sql); FAKE
-# patients only. Run from Actions → "Promo film"; the pictures go to the "promo-frames" branch.
+# patients only. Run from Actions → "Promo film" (or push to claude/promo-film*); the pictures go
+# to the "promo-frames" branch.
 name: Promo film
 
 on:
   workflow_dispatch: {}
+  push:
+    branches: ["claude/promo-film*"]
 
 permissions:
   contents: write # to publish the pictures on the "promo-frames" branch
