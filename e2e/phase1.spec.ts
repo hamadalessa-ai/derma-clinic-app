@@ -116,22 +116,22 @@ test.describe("done-when journey", () => {
     await expect(reception.getByTestId("consent-text")).toContainText("التقشير الكيميائي");
     await drawSignature(reception);
     await reception.getByRole("button", { name: "اعتماد التوقيع" }).click();
-    await expect(reception.getByRole("dialog").getByRole("status")).toContainText("المتبقي 3 من 4");
+    // The success message is a toast (outside the dialog).
+    await expect(reception.getByText(/المتبقي 3 من 4/).first()).toBeVisible();
     await expect(reception.getByTestId("appointment-details")).toContainText("حضر");
 
-    // 5. Dr. Sara sees "arrived", starts the visit, writes and signs a note.
+    // 5. Dr. Sara sees "arrived", starts the visit, writes the note and finishes the visit.
     await doctor.reload();
     await expect(card).toHaveAttribute("data-status", "arrived");
-    await card.getByRole("button", { name: "بدء" }).click();
-    await expect(card).toHaveAttribute("data-status", "in_session");
-    await card.getByRole("link", { name: "ملاحظة الزيارة" }).click();
-    await doctor.getByRole("button", { name: "ملاحظة جديدة" }).click();
+    await card.getByTestId("start-visit").click();
+    await doctor.waitForURL(/\/visits\//);
     await doctor
-      .getByLabel("مسودة")
+      .getByTestId("visit-note")
       .fill("تقشير خفيف بحمض الجليكوليك 30% لمدة 3 دقائق. لا مضاعفات. مراجعة بعد أسبوعين.");
     doctor.once("dialog", (d) => d.accept());
-    await doctor.getByRole("button", { name: "توقيع الملاحظة" }).click();
-    await expect(doctor.getByTestId("note-card").first()).toHaveAttribute("data-status", "signed");
+    await doctor.getByTestId("post-visit").click();
+    await doctor.waitForURL(/\/my-day/);
+    await expect(card).toHaveAttribute("data-status", "completed");
 
     // 6. The package balance dropped (also visible on the profile).
     await openPatient(reception, file);
@@ -146,9 +146,13 @@ test.describe("calendar", () => {
   test("day view per doctor and per room, week view per doctor", async ({ page }) => {
     await signIn(page, "reception.riyadh1@derma.demo");
     await page.goto("/calendar?view=day");
-    await expect(page.getByTestId("calendar-column")).toHaveCount(3); // Riyadh doctors
+    // Riyadh doctors (by name: clinics add doctors over time), never Jeddah's.
+    const cols = page.getByTestId("calendar-column");
+    await expect(cols.filter({ hasText: "د. سارة العتيبي" })).toHaveCount(1);
+    await expect(cols.filter({ hasText: "د. لينا باناجة" })).toHaveCount(0);
     await page.getByRole("link", { name: "حسب الغرفة" }).click();
-    await expect(page.getByTestId("calendar-column")).toHaveCount(4); // Riyadh rooms
+    await expect(cols.filter({ hasText: "غرفة الليزر" })).toHaveCount(1); // Riyadh rooms
+    await expect(cols.filter({ hasText: "غرفة الكشف 1" })).toHaveCount(1);
     await page.getByRole("link", { name: "أسبوع" }).click();
     await expect(page.getByTestId("calendar-column")).toHaveCount(7);
   });
@@ -156,7 +160,9 @@ test.describe("calendar", () => {
   test("a Jeddah doctor only sees Jeddah", async ({ page }) => {
     await signIn(page, "dr.lina@derma.demo");
     await page.goto("/calendar?view=day");
-    await expect(page.getByTestId("calendar-column")).toHaveCount(2);
+    await expect(
+      page.getByTestId("calendar-column").filter({ hasText: "د. لينا باناجة" }),
+    ).toHaveCount(1);
     await expect(page.getByText("د. سارة العتيبي")).toHaveCount(0);
   });
 

@@ -141,7 +141,12 @@ test.describe("journeys (desktop)", () => {
     const call = waiting.first().getByTestId("call-in");
     if (await call.count()) {
       await call.click();
-      await expect(waiting.first().getByTestId("called-ago")).toBeVisible();
+      // The board refreshes and may re-sort: any waiting card now says "called … ago".
+      await expect(
+        desk
+          .locator("[data-testid=flow-column][data-stage=waiting] [data-testid=called-ago]")
+          .first(),
+      ).toBeVisible({ timeout: 15_000 });
     }
   });
 

@@ -155,7 +155,7 @@ test.describe("phone navigation and layout", () => {
       expect(await layoutProblems(reception), path).toEqual([]);
     }
     // Dialogs: booking and appointment details.
-    await reception.goto("/calendar");
+    await reception.goto("/calendar?view=day");
     await reception.getByTestId("new-booking").click();
     expect(await layoutProblems(reception), "booking dialog").toEqual([]);
     await reception.keyboard.press("Escape");

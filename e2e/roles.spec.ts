@@ -111,8 +111,7 @@ for (const r of ROLES) {
     }
 
     await page.goto("/clinical-notes");
-    if (r.notes)
-      await expect(page.getByRole("heading", { name: "الملاحظات السريرية" })).toBeVisible();
+    if (r.notes) await expect(page.getByRole("heading", { name: "ملاحظات للتوقيع" })).toBeVisible();
     else await expect(page).toHaveURL(/\/forbidden$/);
 
     await page.goto("/platform");
