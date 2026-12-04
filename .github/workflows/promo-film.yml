@@ -66,6 +66,14 @@ jobs:
             curl -sfL -o promo/fonts/IBMPlexSansArabic-$w.ttf \
               "https://github.com/google/fonts/raw/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-$w.ttf" || true
           done
+      - name: The voice-over takes (ElevenLabs links in scripts/promo/voice.txt, if any)
+        run: |
+          mkdir -p promo/voice
+          if [ -f scripts/promo/voice.txt ]; then
+            while read -r name url; do
+              [ -n "$name" ] && curl -sfL -o "promo/voice/$name" "$url" || true
+            done < scripts/promo/voice.txt
+          fi
       - name: Publish the pictures on the promo-frames branch
         run: |
           mkdir -p /tmp/pub && cp -r promo/* /tmp/pub/ && cp server.log /tmp/pub/ || true
