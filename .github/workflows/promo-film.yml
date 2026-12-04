@@ -39,6 +39,8 @@ jobs:
       DEMO_LOGIN_LIMIT: "1000"
       # Shows the writing assistant's button on the visit screen; nothing is ever sent with it.
       ANTHROPIC_API_KEY: promo-not-a-real-key
+      # Links in the filmed WhatsApp messages: a reserved example address, never a real site.
+      APP_PUBLIC_URL: https://sdc.example
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

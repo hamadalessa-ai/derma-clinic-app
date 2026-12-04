@@ -32,6 +32,14 @@ const demoId = (key) => {
 };
 const REEM_ID = demoId(`derma:patient:${REEM.file}`);
 
+/** The value of the "تقويم الأسنان" option (not the video consultation). */
+const bracesOption = async (select) => {
+  for (const o of await select.locator("option").all()) {
+    const t = (await o.textContent()).trim();
+    if (t.startsWith("تقويم الأسنان")) return o.getAttribute("value");
+  }
+  throw new Error("no braces option");
+};
 const shot = async (page, name, opts = {}) => {
   await page.waitForTimeout(opts.wait ?? 600);
   const path = `${OUT}/${name}.jpg`;
@@ -54,9 +62,9 @@ const ar = async (context) => {
   page.on("dialog", (dlg) => dlg.accept());
   return page;
 };
-async function staff(email) {
+async function staff(email, width = 1280) {
   const ctx = await browser.newContext({
-    viewport: { width: 1280, height: 800 },
+    viewport: { width, height: 800 },
     deviceScaleFactor: 1.5,
     timezoneId: "Asia/Riyadh",
   });
@@ -149,7 +157,8 @@ await step("whatsapp reminder", async () => {
 });
 
 // ── 8. Reception sells the braces package (12 visits) ──
-const desk = await staff("reception.riyadh1@derma.demo");
+// Wide enough for all five columns of the patient flow board.
+const desk = await staff("reception.riyadh1@derma.demo", 1680);
 await step("package sold", async () => {
   await desk.goto(`${BASE}/patients/${REEM_ID}?tab=packages`, { waitUntil: "networkidle" });
   const select = desk.getByLabel("الباقة");
@@ -217,8 +226,7 @@ await step("treatment plan", async () => {
   const plan = dr.getByTestId("dental-plan");
   await plan.getByTestId("plan-add-open").click();
   const svc = dr.getByTestId("plan-service");
-  const v = await svc.locator("option", { hasText: "تقويم" }).first().getAttribute("value");
-  await svc.selectOption(v);
+  await svc.selectOption(await bracesOption(svc));
   await dr.getByTestId("plan-tooth").selectOption({ index: 0 }).catch(() => {});
   await dr.getByTestId("plan-add-submit").click();
   await plan.getByTestId("plan-item").first().waitFor({ timeout: 15000 });
@@ -245,8 +253,7 @@ await step("monthly follow-up order", async () => {
   await orders.getByRole("button").last().click();
   await orders.getByRole("button", { name: "خطة علاج" }).click();
   await dr.getByTestId("order-name").fill("متابعة التقويم الشهرية");
-  const o = await dr.locator("#o-svc option", { hasText: "تقويم" }).first().getAttribute("value");
-  await dr.locator("#o-svc").selectOption(o);
+  await dr.locator("#o-svc").selectOption(await bracesOption(dr.locator("#o-svc")));
   await dr.locator("#o-sessions").fill("11");
   await dr.locator("#o-weeks").fill("4");
   await dr.getByTestId("order-add").click();

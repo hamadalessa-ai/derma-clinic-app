@@ -58,6 +58,10 @@ begin
      and a.status in ('booked', 'confirmed', 'pending')
      and a.starts_at >= now() - interval '1 day';
 
+  -- No leftover demo waiting-list offers; no other clinic's map links in the messages.
+  delete from public.waitlist_entries where tenant_id = t;
+  update public.branches set map_url = null where tenant_id = t;
+
   -- The website (proposed design): SDC's own words, no pictures of anyone.
   update public.tenant_settings set site = jsonb_build_object(
       'eyebrowAr', 'الإستشاريين السعوديين لطب الأسنان',
