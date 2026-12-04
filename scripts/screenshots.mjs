@@ -316,8 +316,8 @@ try {
 } catch (e) {
   console.error("two-step verification screenshots failed:", e);
 }
-// Waiting list: reception's page (Arabic, desktop + phone), "Add", the booking window's
-// "No time suits?" form, and the patient's "Tell me when a time opens" on /book.
+// Waiting list: reception's page (Arabic, desktop + phone), "Add", "Book" from the list, and the
+// patient's "Tell me when a time opens" on /book.
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await context.addCookies([{ name: "NEXT_LOCALE", value: "ar", url: BASE }]);
@@ -341,9 +341,6 @@ try {
   await page.getByTestId("slot-picker").waitFor({ timeout: 15000 });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: "screenshots/waitlist-ar-book.png" });
-  await page.getByTestId("booking-to-waitlist").click();
-  await page.getByTestId("waitlist-form").waitFor({ timeout: 15000 });
-  await page.screenshot({ path: "screenshots/waitlist-ar-from-booking.png" });
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/waitlist`, { waitUntil: "networkidle" });
