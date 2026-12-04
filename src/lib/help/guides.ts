@@ -205,7 +205,7 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
       steps: [
         s(
           "اضغط «بدء الزيارة» من «يومي» أو من الزيارة. إن لم يسجّل الاستقبال وصول المريض، يُسجَّل تلقائياً (يُطلب توقيع الإقرار أولاً إن لزم، وتُخصم جلسة الباقة). اكتب الملاحظة أو أملِها: المساعد الكتابي يكتب مسودة بالإنجليزية فقط، ولا يضيف تشخيصاً أو جرعات من عنده، ولا يوقّع أبداً. قبل الإنهاء ضع علامة «راجعت المسودة».",
-          'Press Start visit on My Day or the visit. If reception hasn\'t checked the patient in, it happens now (the consent is signed first if needed, and a package session is used). Type or dictate the note: the writing assistant only writes an English draft, adds no diagnosis or doses of its own, and never signs. Before finishing, tick "I\'ve checked the draft".',
+          "Press Start visit on My Day or the visit. If reception hasn't checked the patient in, it happens now (the consent is signed first if needed, and a package session is used). Type or dictate the note: the writing assistant only writes an English draft, adds no diagnosis or doses of its own, and never signs. Before finishing, tick \"I've checked the draft\".",
         ),
         s(
           "أضف الأدوية وخطة العلاج (عدد الجلسات وكل كم أسبوع) ورموز الفاتورة.",

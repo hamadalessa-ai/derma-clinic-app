@@ -1,0 +1,1 @@
+ALTER TABLE "tenant_settings" ADD COLUMN "checkout_enabled" boolean DEFAULT true NOT NULL;

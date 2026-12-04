@@ -149,7 +149,14 @@ export async function beginVisit(
     author,
   });
   await ensureServiceCharge(tx, actor, appt);
-  return { status: "started", noteId: note.id, patientId: appt.patientId, checkedIn, deducted, remaining };
+  return {
+    status: "started",
+    noteId: note.id,
+    patientId: appt.patientId,
+    checkedIn,
+    deducted,
+    remaining,
+  };
 }
 
 /** "Start visit" for callers that don't handle the consent step (it throws consent_required). */

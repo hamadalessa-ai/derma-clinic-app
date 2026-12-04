@@ -13,7 +13,17 @@ import { updateSettings } from "@/lib/settings";
 import { flowStage, flowStages } from "@/lib/views/flow";
 import { checkIn } from "@/lib/visits/check-in";
 import { beginVisit, postVisit, startVisit } from "@/lib/visits/visit";
-import { admin, drFaisal, drSara, member, patient, reception, RIYADH, riyadhAt, service } from "./fixtures";
+import {
+  admin,
+  drFaisal,
+  drSara,
+  member,
+  patient,
+  reception,
+  RIYADH,
+  riyadhAt,
+  service,
+} from "./fixtures";
 
 afterAll(closeDb);
 
