@@ -186,6 +186,24 @@ English:
 Hello {{1}}, your {{2}} membership ends on {{3}}. Renew it at your next visit, or reply to this message and we'll help.
 ```
 
+## `waitlist_time_available`
+
+- **Category:** UTILITY
+- **Languages:** Arabic (`ar`), English (`en`)
+- **Variables:** {{1}} = patient_first_name, {{2}} = service, {{3}} = doctor, {{4}} = date, {{5}} = time, {{6}} = booking_link
+
+Arabic:
+
+```text
+مرحبًا {{1}}، أصبح هناك موعد متاح لـ{{2}} مع {{3}} يوم {{4}} الساعة {{5}}. احجزه من هنا: {{6}} — الموعد لأول من يحجزه. أو ردّ على هذه الرسالة.
+```
+
+English:
+
+```text
+Hello {{1}}, a time is now free for {{2}} with {{3}} on {{4}} at {{5}}. Book it here: {{6}} — it goes to whoever books first. Or reply to this message.
+```
+
 ## `visit_day_check_in`
 
 - **Category:** UTILITY

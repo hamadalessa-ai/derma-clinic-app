@@ -67,7 +67,10 @@ export async function findOffers(tx: TenantTx, now: Date = new Date()): Promise<
     const from = earliest > rangeStart ? earliest : rangeStart;
     if (from >= rangeEnd) continue;
     const span =
-      Math.round((Date.parse(`${e.toDay}T12:00:00Z`) - Date.parse(`${riyadhDay(from)}T12:00:00Z`)) / 86_400_000) + 1;
+      Math.round(
+        (Date.parse(`${e.toDay}T12:00:00Z`) - Date.parse(`${riyadhDay(from)}T12:00:00Z`)) /
+          86_400_000,
+      ) + 1;
     let slots: FreeSlot[];
     try {
       slots = await findFreeSlots(tx, {

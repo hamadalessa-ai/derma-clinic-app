@@ -59,7 +59,12 @@ describe("time of day", () => {
 describe("adding to the waiting list", () => {
   it("reception adds; adding again for the same service updates the same entry", async () => {
     const a = await withActor(reception, (tx) =>
-      addToWaitlist(tx, reception, entry("D-0030", { fromDay: "2036-09-22", toDay: "2036-09-23" }), NOW),
+      addToWaitlist(
+        tx,
+        reception,
+        entry("D-0030", { fromDay: "2036-09-22", toDay: "2036-09-23" }),
+        NOW,
+      ),
     );
     expect(a).toMatchObject({ status: "waiting", source: "staff", timePref: "any" });
     const b = await withActor(reception, (tx) =>
@@ -96,7 +101,12 @@ describe("adding to the waiting list", () => {
 describe("leaving the waiting list", () => {
   it("booking that service takes the patient off the list", async () => {
     const e = await withActor(reception, (tx) =>
-      addToWaitlist(tx, reception, entry("D-0037", { fromDay: "2036-09-29", toDay: "2036-09-30" }), NOW),
+      addToWaitlist(
+        tx,
+        reception,
+        entry("D-0037", { fromDay: "2036-09-29", toDay: "2036-09-30" }),
+        NOW,
+      ),
     );
     const appt = await withActor(reception, (tx) =>
       bookAppointment(tx, reception, {
@@ -112,7 +122,12 @@ describe("leaving the waiting list", () => {
 
   it("reception removes; a passed date range expires", async () => {
     const e = await withActor(reception, (tx) =>
-      addToWaitlist(tx, reception, entry("D-0035", { fromDay: "2036-09-29", toDay: "2036-09-30" }), NOW),
+      addToWaitlist(
+        tx,
+        reception,
+        entry("D-0035", { fromDay: "2036-09-29", toDay: "2036-09-30" }),
+        NOW,
+      ),
     );
     await withActor(reception, (tx) => removeFromWaitlist(tx, reception, e.id));
     expect((await statusOf(e.id)).status).toBe("removed");
@@ -121,7 +136,12 @@ describe("leaving the waiting list", () => {
     ).rejects.toThrow(/not_waiting/);
 
     const old = await withActor(reception, (tx) =>
-      addToWaitlist(tx, reception, entry("D-0035", { fromDay: "2036-09-15", toDay: "2036-09-15" }), NOW),
+      addToWaitlist(
+        tx,
+        reception,
+        entry("D-0035", { fromDay: "2036-09-15", toDay: "2036-09-15" }),
+        NOW,
+      ),
     );
     await withActor(reception, (tx) => expireOld(tx, new Date("2036-09-17T09:00:00+03:00")));
     expect((await statusOf(old.id)).status).toBe("expired");

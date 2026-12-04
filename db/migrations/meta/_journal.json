@@ -204,6 +204,13 @@
       "when": 1796344597041,
       "tag": "0028_clever_luke_cage",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796380881187,
+      "tag": "0029_third_starbolt",
+      "breakpoints": true
     }
   ]
 }

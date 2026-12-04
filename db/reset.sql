@@ -103,6 +103,7 @@ drop table if exists
   public.visit_charges,
   public.visit_checkouts,
   public.visit_orders,
+  public.waitlist_entries,
   public.webhook_events
   cascade;
 drop function if exists public.app_assists;

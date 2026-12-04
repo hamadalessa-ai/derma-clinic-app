@@ -21,7 +21,13 @@ import { todayRiyadh } from "./time";
 import { useAction } from "./use-action";
 import { WaitlistForm, type WaitlistPick } from "./waitlist-form";
 
-type Patient = { id: string; fileNumber: string; nameAr: string; nameEn: string | null; phone: string };
+type Patient = {
+  id: string;
+  fileNumber: string;
+  nameAr: string;
+  nameEn: string | null;
+  phone: string;
+};
 
 export interface WaitlistBoardRow {
   id: string;
