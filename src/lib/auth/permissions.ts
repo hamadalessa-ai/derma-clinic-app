@@ -52,6 +52,8 @@ export const PERMISSIONS = {
   "patients:edit": ["clinic_admin", "receptionist"],
   "packages:sell": ["clinic_admin", "receptionist"],
   "packages:override": ["clinic_admin", "receptionist"],
+  /** Waiting list: add patients, see who waits, book / contact / remove them. */
+  "waitlist:manage": ["clinic_admin", "receptionist"],
   /** Memberships: sell, renew, take payments, cancel; the renewals list. */
   "memberships:sell": ["clinic_admin", "receptionist"],
   "consents:collect": ["clinic_admin", "receptionist", "practitioner"],
@@ -149,7 +151,8 @@ export function assertCan(roles: readonly Role[] | null | undefined, permission:
  */
 export const NAV_ITEMS = [
   { href: "/my-day", key: "myDay", permission: "my_day:view" },
-  { href: "/calendar", key: "calendar", permission: "calendar:view" },
+  // The waiting list opens from a tab on the calendar (no menu item of its own).
+  { href: "/calendar", key: "calendar", permission: "calendar:view", also: ["/waitlist"] },
   { href: "/patients", key: "patients", permission: "patients:read" },
   { href: "/clinical-notes", key: "clinicalNotes", permission: "clinical_notes:read" },
   { href: "/whatsapp", key: "whatsapp", permission: "whatsapp:inbox" },

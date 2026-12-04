@@ -16,6 +16,7 @@ import { actorOf, getStaffContext, type StaffContext } from "@/lib/auth/session"
 import type { Actor } from "@/lib/auth/db";
 import { getCurrentTenant, type Tenant } from "@/lib/tenant/current";
 import { VerifyError } from "@/lib/verify/codes";
+import { WaitlistError } from "@/lib/waitlist/waitlist";
 import { TemplateError } from "@/lib/whatsapp/admin";
 import { WhatsAppError } from "@/lib/whatsapp/staff";
 import { ConcernError } from "@/lib/whatsapp/concern-actions";
@@ -103,6 +104,7 @@ export async function staffAction<T>(
     if (err instanceof SetupError) return { ok: false, error: `setup_${err.code}` };
     if (err instanceof WhatsAppConnectError) return { ok: false, error: `wa_connect_${err.code}` };
     if (err instanceof CareTeamError) return { ok: false, error: `care_team_${err.code}` };
+    if (err instanceof WaitlistError) return { ok: false, error: `waitlist_${err.code}` };
     if (err instanceof PermissionError) return { ok: false, error: "not_allowed" };
     if (err instanceof ValidationError) return { ok: false, error: "invalid" };
     console.error("action failed", err);
@@ -146,6 +148,7 @@ export async function publicAction<T>(
     if (err instanceof VideoVisitError) return { ok: false, error: `video_${err.code}` };
     if (err instanceof VisitError) return { ok: false, error: `visit_${err.code}` };
     if (err instanceof DentalError) return { ok: false, error: `dental_${err.code}` };
+    if (err instanceof WaitlistError) return { ok: false, error: `waitlist_${err.code}` };
     if (err instanceof ValidationError) return { ok: false, error: "invalid" };
     console.error("public action failed", err);
     return { ok: false, error: "unexpected" };

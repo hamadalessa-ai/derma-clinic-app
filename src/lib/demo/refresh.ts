@@ -68,6 +68,13 @@ export async function refreshDemoWeek(tx: TenantTx, actor: Actor, today = riyadh
            ends_on = m.ends_on + (${today}::date - s.demo_anchor_day)
       from public.tenant_settings s
      where s.tenant_id = m.tenant_id and s.demo_anchor_day is not null`);
+  // The waiting list too (still-waiting entries keep their distance to "today").
+  await tx.execute(sql`
+    update public.waitlist_entries w
+       set from_day = greatest(w.from_day + (${today}::date - s.demo_anchor_day), ${today}::date),
+           to_day = w.to_day + (${today}::date - s.demo_anchor_day)
+      from public.tenant_settings s
+     where s.tenant_id = w.tenant_id and s.demo_anchor_day is not null and w.status = 'waiting'`);
   await tx.execute(sql`update public.tenant_settings set demo_anchor_day = ${today}::date`);
 
   await audit(tx, {

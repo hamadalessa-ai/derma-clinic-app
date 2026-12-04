@@ -11,6 +11,7 @@ import type { Actor } from "@/lib/auth/db";
 import { assertCan } from "@/lib/auth/permissions";
 import { TEMPLATES, unknownPlaceholders, type TemplateKind } from "./catalog";
 import { clinicLiveConfig, whatsappMode } from "./config";
+import { runWaitlistOffers } from "@/lib/waitlist/offers";
 import { runScheduledMessages } from "./scheduler";
 import type { Tenant } from "./send";
 import { ensureConversation, recordMessage } from "./store";
@@ -113,6 +114,10 @@ export async function runScheduledNow(
     fastForwardHours: options.fastForward ? 24 : 0,
     ignoreQuietHours: options.ignoreQuietHours,
   });
+  if (!summary.quietHours && !summary.more) {
+    const offers = await runWaitlistOffers(tenant);
+    if (offers) summary.sent.waitlist_offer = offers;
+  }
   await withTenant(tenant.id, (tx) =>
     audit(tx, {
       actorUserId: actor.userId,

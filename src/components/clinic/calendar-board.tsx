@@ -332,6 +332,7 @@ export function CalendarBoard({
             services={services}
             doctors={doctors}
             defaults={{ ...booking, patient: preselectPatient ?? null }}
+            canWaitlist={canManage}
           />
         )}
       </div>

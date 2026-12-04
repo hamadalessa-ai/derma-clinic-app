@@ -4,6 +4,7 @@ import { errorName, opsAlert } from "@/lib/ops/alert";
 import { whatsappMode } from "./config";
 import { runScheduledMessages, type RunSummary } from "./scheduler";
 import { sweepStuckMessages } from "./stuck";
+import { runWaitlistOffers } from "@/lib/waitlist/offers";
 
 /**
  * Runs the scheduled messages for every clinic that has WhatsApp (demo or live). One clinic's
@@ -31,6 +32,11 @@ export async function runScheduledMessagesForAllClinics(budgetMs = 45_000) {
       const stuck = await sweepStuckMessages(t.id);
       if (stuck) await opsAlert("whatsapp_messages_stuck", { clinic: t.slug, count: stuck });
       const r = await runScheduledMessages(t, { budgetMs: left - 3_000 });
+      // Then the waiting list: free times offered to waiting patients (once everything is sent).
+      if (!r.quietHours && !r.more) {
+        const offers = await runWaitlistOffers(t);
+        if (offers) r.sent.waitlist_offer = offers;
+      }
       more ||= r.more;
       out[t.slug] = { ...r, stuck };
     } catch (err) {

@@ -28,6 +28,7 @@ import {
 import { withTenant, type TenantTx } from "@/db/tenant";
 import type { Role } from "@/lib/auth/permissions";
 import { riyadhDay } from "@/lib/booking/time";
+import { offerFreedTimes } from "@/lib/waitlist/offers";
 import { pushLink, type LinkContext } from "./links";
 import { buildPayload, DEMO_PUSH_HOST, DOCTOR_TYPES, SHARED_TYPES, type PushType } from "./payload";
 
@@ -326,6 +327,12 @@ export function notifyLater(tenantId: string, events: PushEvent[]) {
   after(() =>
     sendPushEvents(tenantId, events).catch((err) => console.warn("push notify failed", err)),
   );
+  // A time was freed (every cancel / move path sends one of these): offer it to the waiting list.
+  if (events.some((e) => e.type === "cancelled" || e.type === "rescheduled")) {
+    after(() =>
+      offerFreedTimes(tenantId).catch((err) => console.warn("waiting list offers failed", err)),
+    );
+  }
 }
 
 /** A test notification to the user's own devices (from "My account"). Logged like the others. */

@@ -28,6 +28,7 @@ import {
   loadRooms,
   loadServices,
 } from "@/lib/views/schedule";
+import { waitingCount } from "@/lib/waitlist/waitlist";
 import type { Locale } from "@/i18n/config";
 
 type Search = { date?: string; view?: string; by?: string; doctor?: string; patient?: string };
@@ -59,6 +60,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const by = sp.by === "room" ? "room" : "doctor";
   const actor = actorOf(ctx);
   const th = await getTranslations("hours");
+  const tl = await getTranslations("waitlist");
 
   const data = await withActor(actor, async (tx) => {
     const shownDays = view === "week" ? weekDays(day) : [day];
@@ -75,7 +77,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     const days = view === "week" ? weekDays(day) : [day];
     const from = dayRange(days[0])[0];
     const to = dayRange(days[days.length - 1])[1];
-    const [appointments, blocks, preselect] = await Promise.all([
+    const [appointments, blocks, preselect, waiting] = await Promise.all([
       loadAppointments(tx, {
         branchId: branch.id,
         from,
@@ -86,6 +88,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       sp.patient && can(ctx.roles, "appointments:manage")
         ? getPatient(tx, sp.patient).catch(() => null)
         : Promise.resolve(null),
+      can(ctx.roles, "waitlist:manage") ? waitingCount(tx) : Promise.resolve(null),
     ]);
     return {
       doctors,
@@ -99,6 +102,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       appointments,
       blocks,
       preselect,
+      waiting,
     };
   });
 
@@ -250,6 +254,25 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           >
             {t("scheduleTab")}
           </Link>
+          {data.waiting !== null && (
+            <Link
+              href="/waitlist"
+              role="tab"
+              aria-selected={false}
+              className={seg(false)}
+              data-testid="waitlist-tab"
+            >
+              {tl("tab")}
+              {data.waiting > 0 && (
+                <span
+                  className="bg-brand-soft text-brand-strong ms-1.5 rounded-full px-1.5 text-xs font-semibold"
+                  data-testid="waitlist-tab-count"
+                >
+                  {data.waiting}
+                </span>
+              )}
+            </Link>
+          )}
         </div>
         {(view === "day" || view === "week" || view === "list") && (
           <>

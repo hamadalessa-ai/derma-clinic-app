@@ -24,6 +24,8 @@ import { doctorNames } from "@/lib/booking/doctor-names";
 import { can, type Role } from "@/lib/auth/permissions";
 import { APPOINTMENT_STATUSES } from "@/lib/booking/status";
 import { atRiyadh, riyadhTime } from "@/lib/booking/time";
+import { offerFreedTimes } from "@/lib/waitlist/offers";
+import { addToWaitlist, removeFromWaitlist, TIME_PREFS } from "@/lib/waitlist/waitlist";
 import {
   saveConsentRule,
   saveTemplateVersion,
@@ -2967,6 +2969,42 @@ export async function voidPhotoAction(input: {
     const v = parse(z.object({ patientId: uuid, photoId: uuid, reason: text(300) }), input);
     await withActor(actor, (tx) => voidPhoto(tx, actor, { photoId: v.photoId, reason: v.reason }));
     revalidatePath(`/patients/${v.patientId}`);
+    return null;
+  });
+}
+
+// ─── Waiting list (reception) ───────────────────────────────────────────────
+
+const waitlistInput = z.object({
+  branchId: uuid,
+  patientId: uuid,
+  serviceId: uuid,
+  practitionerId: uuid.nullable(),
+  fromDay: day,
+  toDay: day,
+  timePref: z.enum(TIME_PREFS),
+  note: text(300).nullish(),
+});
+
+/** Adds a patient to the waiting list (or updates their open entry for the same service). */
+export async function addToWaitlistAction(input: z.input<typeof waitlistInput>) {
+  return staffAction("waitlist:manage", async (ctx, actor) => {
+    const v = parse(waitlistInput, input);
+    const row = await withActor(actor, (tx) => addToWaitlist(tx, actor, v));
+    revalidatePath("/waitlist");
+    revalidatePath("/calendar");
+    // A matching time may already be free: offer it now (after the response).
+    whatsappLater(() => offerFreedTimes(ctx.tenant.id));
+    return { id: row.id };
+  });
+}
+
+export async function removeFromWaitlistAction(input: { id: string }) {
+  return staffAction("waitlist:manage", async (_ctx, actor) => {
+    const v = parse(z.object({ id: uuid }), input);
+    await withActor(actor, (tx) => removeFromWaitlist(tx, actor, v.id));
+    revalidatePath("/waitlist");
+    revalidatePath("/calendar");
     return null;
   });
 }

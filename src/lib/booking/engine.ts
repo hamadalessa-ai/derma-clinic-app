@@ -28,6 +28,7 @@ import { can } from "@/lib/auth/permissions";
 import { canTransition, MOVABLE_STATUSES, type AppointmentStatus } from "./status";
 import { clockShiftsOn, loadHourRows, shiftsAt, type Shift } from "./hours";
 import { addMinutes, atRiyadh, minutesOf, overlaps, riyadhDay } from "./time";
+import { closeOnBooking } from "@/lib/waitlist/waitlist";
 
 export type BookingErrorCode =
   | "slot_taken" // the doctor, room or device is already reserved
@@ -483,6 +484,8 @@ async function insertAppointment(
       ...(via ? { via, patientId: by.patientId } : {}),
     },
   });
+  // Booked: this patient no longer waits for this service (waiting list).
+  await closeOnBooking(tx, appt);
   return appt;
 }
 

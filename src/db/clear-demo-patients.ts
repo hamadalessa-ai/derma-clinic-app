@@ -47,6 +47,7 @@ export const PATIENT_DATA_TABLES = [
   "lab_values",
   "lab_requests",
   "clinical_photos",
+  "waitlist_entries",
 ] as const;
 
 export function clearDemoPatientsSql(slug: string): string {

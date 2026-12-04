@@ -283,7 +283,12 @@
     "unchanged": "Nothing was changed.",
     "visit_discount_too_big": "The discount is more than what is left to pay.",
     "visit_discount_reason_needed": "Write the reason for the discount.",
-    "visit_consent_required": "The patient must sign the visit's consent first."
+    "visit_consent_required": "The patient must sign the visit's consent first.",
+    "waitlist_bad_dates": "Choose dates from today, up to 60 days ahead, with the end after the start.",
+    "waitlist_not_found": "This waiting-list entry wasn't found.",
+    "waitlist_not_waiting": "This patient is no longer waiting (booked or removed).",
+    "waitlist_bad_service": "This service isn't available.",
+    "waitlist_bad_doctor": "This doctor isn't available."
   },
   "deviceTypes": {
     "hair_removal_laser": "Hair removal laser",
@@ -756,7 +761,23 @@
     "verifyCode": "Continue",
     "changeMobile": "Change number",
     "verifiedMobile": "Verified mobile:",
-    "doctorNotOnline": "{name} can't be booked online yet. Choose another service below, or contact the clinic to book with them."
+    "doctorNotOnline": "{name} can't be booked online yet. Choose another service below, or contact the clinic to book with them.",
+    "waitlistNoneSuit": "None of these times suit you? Tell me when a time opens",
+    "waitlistNoTimes": "No free times? Tell me when a time opens",
+    "waitlistTitle": "Tell me when a time opens",
+    "waitlistHint": "We'll message you on WhatsApp when a matching time frees up. The time goes to whoever books first.",
+    "waitlistWithin": "Within",
+    "waitlistRange7": "A week",
+    "waitlistRange14": "Two weeks",
+    "waitlistRange30": "A month",
+    "waitlistTime": "Time of day",
+    "waitlistTime_any": "Any",
+    "waitlistTime_morning": "Morning",
+    "waitlistTime_evening": "Evening",
+    "waitlistOptIn": "Message me on WhatsApp when a time opens, plus booking confirmations and reminders (reply STOP any time to stop).",
+    "waitlistJoin": "Add me to the waiting list",
+    "waitlistCancel": "Cancel",
+    "waitlistJoined": "You're on the waiting list. We'll message you on WhatsApp as soon as a matching time opens."
   },
   "sources": {
     "reception": "Reception",
@@ -956,7 +977,8 @@
       "ai_reply": "Auto-reply",
       "visit_instructions": "Visit instructions",
       "lab_ready": "Lab work ready",
-      "membership_renewal": "Membership renewal"
+      "membership_renewal": "Membership renewal",
+      "waitlist_offer": "Waiting list: time available"
     },
     "simChats": "Chats",
     "simNewNumber": "Simulate a message from a new number",
@@ -2507,5 +2529,34 @@
     "rate": "Rate",
     "save": "Save",
     "saved": "VAT setting saved."
+  },
+  "waitlist": {
+    "tab": "Waiting list",
+    "title": "Waiting list",
+    "subtitle": "Patients waiting for a time that wasn't free. When a matching time opens, the first in line get a WhatsApp message with a booking link — whoever books first gets it.",
+    "count": "{count, plural, =0 {Nobody waiting} one {1 patient waiting} other {# patients waiting}}",
+    "add": "Add to waiting list",
+    "addTitle": "Add to waiting list",
+    "formHint": "When a matching time frees up, the patient gets a WhatsApp message to book it. Booking this service takes them off the list.",
+    "addedOk": "{name} is on the waiting list.",
+    "removedOk": "Removed from the waiting list.",
+    "anyDoctor": "Any doctor",
+    "from": "From",
+    "until": "Until",
+    "timeOfDay": "Time of day",
+    "time_any": "Any time",
+    "time_morning": "Morning (before 1 pm)",
+    "time_evening": "Afternoon / evening",
+    "note": "Note",
+    "book": "Book",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name} from the waiting list?",
+    "online": "Joined online",
+    "range": "{from} – {to}",
+    "since": "Waiting since {date}",
+    "offered": "{count, plural, one {Offered 1 time} other {Offered # times}}",
+    "emptyTitle": "Nobody is waiting",
+    "emptyHint": "In the booking window, when no time suits the patient, press \"No time suits? Add to waiting list\".",
+    "noTimeSuits": "No time suits? Add to waiting list"
   }
 }

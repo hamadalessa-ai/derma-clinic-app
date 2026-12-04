@@ -187,6 +187,15 @@ No nurse step: the doctor starts, writes and posts the visit.
   edited or deleted, only voided with a reason. Demo photos are DRAWN textures (`src/db/demo-photos.ts`), never real people.
 - Help centre (`/help`, permission `help:view`, content `src/lib/help/guides.ts`): short step guides per role in Arabic
   and English. When a screen, tab or button name changes, update the guide (a test checks the links exist).
+- Waiting list (`src/lib/waitlist/`, page `/waitlist` = Calendar → "Waiting list" tab with a count, permission
+  `waitlist:manage` = admin + reception): `waitlist_entries` (service, doctor or any, from/to day ≤ 60 days, time of day
+  any / morning < 13:00 / evening, one open entry per patient + service). Added from the booking window ("No time
+  suits?") or by the patient on `/book` ("Tell me when a time opens": verified mobile + WhatsApp yes,
+  `joinWaitlistAction`). Booking that service closes it (`closeOnBooking`, called by the engine's insert). Offers
+  (`offers.ts`): after every cancel / move (`notifyLater` on `cancelled` / `rescheduled`), when an entry is added, and
+  with the hourly scheduled messages: free times from `findFreeSlots`, oldest entries first, ≤ 3 patients per time, one
+  offer per patient every 12 h, never in quiet hours (demo excepted) → WhatsApp `waitlist_offer` with
+  `/book?service=&doctor=&day=`; first to book wins (normal booking). Passed ranges expire. Never deleted.
 - Working hours: ONE place decides when a doctor works on a date (`src/lib/booking/hours.ts`): the weekly
   pattern (`staff_schedules`, several shifts per weekday, each at a branch; old rows with a break = two shifts)
   unless `schedule_exceptions` has a change for that date (off / special hours, which also adds extra days).
