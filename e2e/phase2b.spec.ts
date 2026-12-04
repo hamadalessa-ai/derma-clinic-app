@@ -231,7 +231,7 @@ test.describe("WhatsApp in demo mode", () => {
       .getByTestId("concern-reply-text")
       .fill("الاحمرار الخفيف طبيعي، ضعي كمادات باردة.");
     await concern.getByTestId("concern-reply-send").click();
-    await expect(concern.getByText("تم إرسال الرد.")).toBeVisible();
+    await expect(doctor.getByText("تم إرسال الرد.").first()).toBeVisible(); // a toast
     const reply = concern.locator("[data-testid=chat-message][data-kind=staff_reply]").last();
     await expect(reply).toContainText("كمادات باردة");
     await expect(reply.getByTestId("chat-sender")).toContainText("سارة العتيبي");
