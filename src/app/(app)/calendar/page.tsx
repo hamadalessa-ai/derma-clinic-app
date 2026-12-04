@@ -305,6 +305,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           doctorsManageOwnSchedule={data.settings.doctorsManageOwnSchedule}
           day={day}
           canCheckout={can(ctx.roles, "visits:checkout")}
+          checkoutOn={data.settings.checkoutEnabled}
         />
       ) : view === "list" ? (
         <ArrivalsList

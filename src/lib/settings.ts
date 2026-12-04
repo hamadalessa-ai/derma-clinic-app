@@ -22,6 +22,7 @@ export interface SettingsInput {
   aiDailyLimit?: number;
   aiScribeEnabled?: boolean;
   requireTwoFactor?: boolean;
+  checkoutEnabled?: boolean;
   vatMode?: "none" | "included" | "added";
   vatPercent?: number;
 }

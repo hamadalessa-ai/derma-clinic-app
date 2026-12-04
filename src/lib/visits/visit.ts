@@ -1,6 +1,8 @@
 /**
- * The visit screen (/visits/<id>): start the visit, write the note (with the AI scribe), add the
- * doctor's orders (medications, treatment plan) and the invoice codes, then ONE "Post visit".
+ * The visit screen (/visits/<id>): start the visit, write the note (with the writing assistant),
+ * add the doctor's orders (medications, treatment plan) and the invoice codes, then ONE "Finish
+ * visit" (postVisit). The short journey: "Start visit" on a patient booked for TODAY checks them in
+ * too (consent → package session → arrived), so the doctor never waits for reception.
  *
  * Rules: only the appointment's own doctor — or a nurse / assistant of that doctor (care team),
  * who works in the doctor's name. Status changes go through the booking engine; the note through
@@ -25,9 +27,12 @@ import {
   getAppointment,
   markDoctorWithPatient,
 } from "@/lib/booking/engine";
+import { riyadhDay } from "@/lib/booking/time";
 import { assistsMember, doctorOf } from "@/lib/care-team/care-team";
+import type { ConsentTemplate } from "@/lib/consents/consents";
 import { coveredByMembership } from "@/lib/memberships/memberships";
 import { NoteError, openDraft, postNote } from "@/lib/notes/notes";
+import { checkInSteps, mayCheckIn } from "./check-in";
 
 export class VisitError extends Error {
   constructor(
@@ -40,7 +45,8 @@ export class VisitError extends Error {
       | "checked_out"
       | "method_needed"
       | "discount_too_big"
-      | "discount_reason_needed",
+      | "discount_reason_needed"
+      | "consent_required",
   ) {
     super(code);
     this.name = "VisitError";
@@ -71,21 +77,70 @@ export async function mayWorkOnVisit(tx: TenantTx, actor: Actor, practitionerMem
 }
 
 /**
- * "Start visit": the patient has arrived → "with the doctor", and this visit's note draft is
- * ready (created once; the same draft is reused). Before arrival the note can still be prepared.
+ * Should starting / finishing this visit check the patient in first? Yes for a visit booked for
+ * today at the clinic (a video patient is checked in by joining the call), by its own doctor.
  */
-export async function startVisit(
+async function autoCheckIn(
+  tx: TenantTx,
+  actor: Actor,
+  appt: Awaited<ReturnType<typeof getAppointment>>,
+  author: { userId: string; name: string } | undefined,
+  now: Date,
+) {
+  if (author || !["booked", "confirmed"].includes(appt.status)) return false;
+  if (riyadhDay(appt.startsAt) !== riyadhDay(now) || !mayCheckIn(actor, appt)) return false;
+  const [svc] = await tx
+    .select({ isVirtual: services.isVirtual })
+    .from(services)
+    .where(eq(services.id, appt.serviceId));
+  return !svc?.isVirtual;
+}
+
+export type BeginVisitResult =
+  | { status: "consent_required"; template: ConsentTemplate }
+  | {
+      status: "started";
+      noteId: string;
+      patientId: string;
+      /** The visit also checked the patient in (and maybe used a package session). */
+      checkedIn: boolean;
+      deducted: boolean;
+      remaining: number | null;
+    };
+
+/**
+ * "Start visit": a patient booked for today is checked in on the spot (a needed consent is asked
+ * for first: nothing changes until it is signed); an arrived patient → "with the doctor"; this
+ * visit's note draft is ready (created once; the same draft is reused). For a later day the note
+ * can still be prepared.
+ */
+export async function beginVisit(
   tx: TenantTx,
   actor: Actor,
   appointmentId: string,
-): Promise<{ noteId: string; patientId: string }> {
+  opts: { now?: Date } = {},
+): Promise<BeginVisitResult> {
   const { appt, author } = await ownAppointment(tx, actor, appointmentId);
   if (["cancelled", "no_show", "pending"].includes(appt.status)) {
     throw new BookingError("bad_status");
   }
-  if (appt.status === "arrived") await changeStatus(tx, actor, appt.id, "in_session");
+  let status = appt.status;
+  let checkedIn = false;
+  let deducted = false;
+  let remaining: number | null = null;
+  if (await autoCheckIn(tx, actor, appt, author, opts.now ?? new Date())) {
+    const r = await checkInSteps(tx, actor, appt);
+    if (r.status === "consent_required") return r;
+    if (r.status === "checked_in") {
+      checkedIn = true;
+      deducted = r.deducted;
+      remaining = r.remaining;
+    }
+    status = "arrived";
+  }
+  if (status === "arrived") await changeStatus(tx, actor, appt.id, "in_session");
   // The doctor themself started it: the doctor is with the patient (reception board).
-  if (!author && ["arrived", "in_session"].includes(appt.status)) {
+  if (!author && ["arrived", "in_session"].includes(status)) {
     await markDoctorWithPatient(tx, appt.id);
   }
   const note = await openDraft(tx, actor, {
@@ -94,25 +149,55 @@ export async function startVisit(
     author,
   });
   await ensureServiceCharge(tx, actor, appt);
-  return { noteId: note.id, patientId: appt.patientId };
+  return {
+    status: "started",
+    noteId: note.id,
+    patientId: appt.patientId,
+    checkedIn,
+    deducted,
+    remaining,
+  };
+}
+
+/** "Start visit" for callers that don't handle the consent step (it throws consent_required). */
+export async function startVisit(
+  tx: TenantTx,
+  actor: Actor,
+  appointmentId: string,
+  opts: { now?: Date } = {},
+): Promise<{ noteId: string; patientId: string; checkedIn: boolean }> {
+  const r = await beginVisit(tx, actor, appointmentId, opts);
+  if (r.status === "consent_required") throw new VisitError("consent_required");
+  return r;
 }
 
 /**
- * "Post visit": the note becomes final (posted, in the doctor's name), and the visit is
- * completed — in ONE transaction. The doctor or her nurse / assistant may post. If the patient
- * was never checked in, the note is posted and the visit stays as it is (reception checks in).
+ * "Finish visit": the note becomes final (posted, in the doctor's name), and the visit is
+ * completed — in ONE transaction. A patient booked for today who was never checked in is checked
+ * in first; a missing consent stops it BEFORE anything is saved (returned as `consent`, the screen
+ * asks for the signature and finishes again). A visit on another day that was never checked in:
+ * the note is posted and the visit stays as it is.
  */
 export async function postVisit(
   tx: TenantTx,
   actor: Actor,
   input: { appointmentId: string; noteId: string; body: string; aiReviewed?: boolean },
-): Promise<{ completed: boolean }> {
-  const { appt } = await ownAppointment(tx, actor, input.appointmentId);
+  opts: { now?: Date } = {},
+): Promise<{ completed: boolean; consent?: ConsentTemplate }> {
+  const { appt, author } = await ownAppointment(tx, actor, input.appointmentId);
+  let status = appt.status;
+  if (await autoCheckIn(tx, actor, appt, author, opts.now ?? new Date())) {
+    const r = await checkInSteps(tx, actor, appt);
+    if (r.status === "consent_required") return { completed: false, consent: r.template };
+    status = "arrived";
+    await ensureServiceCharge(tx, actor, appt);
+  }
   const note = await postNote(tx, actor, input.noteId, input.body, input.aiReviewed ?? false);
   if (note.appointmentId !== appt.id) throw new NoteError("not_found");
-  let status = appt.status;
   if (status === "arrived") {
     await changeStatus(tx, actor, appt.id, "in_session");
+    // The doctor saw the patient (reception board's "with doctor" time, when not set yet).
+    if (!author) await markDoctorWithPatient(tx, appt.id);
     status = "in_session";
   }
   let completed = status === "completed";
@@ -162,21 +247,23 @@ export async function visitExtras(tx: TenantTx, appointmentId: string) {
 
 /**
  * The booked service as the visit's first invoice line (once). A package session that paid for
- * it at check-in makes the line "covered by package" (amount 0 on the invoice).
+ * it at check-in makes the line "covered by package" (amount 0 on the invoice). A line added when
+ * the note was prepared BEFORE check-in is replaced by a covered one once check-in used a package
+ * session or an included membership visit (so the patient is never charged for it).
  */
 export async function ensureServiceCharge(
   tx: TenantTx,
   actor: Actor,
   appt: { id: string; patientId: string; serviceId: string },
 ) {
-  const [any] = await tx
-    .select({ id: visitCharges.id })
+  const lines = await tx
+    .select({
+      id: visitCharges.id,
+      serviceId: visitCharges.serviceId,
+      covered: visitCharges.coveredByPackage,
+    })
     .from(visitCharges)
-    .where(eq(visitCharges.appointmentId, appt.id))
-    .limit(1);
-  if (any) return;
-  const [svc] = await tx.select().from(services).where(eq(services.id, appt.serviceId));
-  if (!svc) return;
+    .where(eq(visitCharges.appointmentId, appt.id));
   const [deduction] = await tx
     .select({ id: packageSessionEvents.id })
     .from(packageSessionEvents)
@@ -188,6 +275,13 @@ export async function ensureServiceCharge(
     )
     .limit(1);
   const member = !deduction && (await coveredByMembership(tx, appt.id));
+  if (lines.length) {
+    const unpaid = lines.find((l) => l.serviceId === appt.serviceId && !l.covered);
+    if (!unpaid || (!deduction && !member)) return;
+    await tx.delete(visitCharges).where(eq(visitCharges.id, unpaid.id));
+  }
+  const [svc] = await tx.select().from(services).where(eq(services.id, appt.serviceId));
+  if (!svc) return;
   await tx.insert(visitCharges).values({
     tenantId: actor.tenantId,
     appointmentId: appt.id,

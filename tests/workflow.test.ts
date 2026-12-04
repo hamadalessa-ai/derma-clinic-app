@@ -385,9 +385,13 @@ describe("check-in: consent → package deduction → arrived", () => {
     expect(r).toMatchObject({ status: "checked_in", deducted: false });
   });
 
-  it("only reception/admin can check in", async () => {
+  it("reception/admin check anyone in; a doctor only their own patients", async () => {
     const appt = await newAppointment("consultation", "D-0032");
-    await expect(as(drSara, (tx) => checkIn(tx, drSara, appt.id))).rejects.toThrow(PermissionError);
+    await expect(as(drFaisal, (tx) => checkIn(tx, drFaisal, appt.id))).rejects.toThrow(
+      /not_allowed/,
+    );
+    const r = await as(drSara, (tx) => checkIn(tx, drSara, appt.id));
+    expect(r.status).toBe("checked_in");
   });
 });
 

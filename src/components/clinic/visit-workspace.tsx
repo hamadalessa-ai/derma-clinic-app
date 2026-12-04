@@ -21,6 +21,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { AiReviewTick } from "./ai-review-tick";
 import { AiScribe } from "./ai-scribe";
+import { ConsentSignDialog, type ConsentTemplateView } from "./consent-sign-dialog";
 import { FormError } from "./form-message";
 import { useAction } from "./use-action";
 
@@ -74,6 +75,7 @@ function useL() {
 export function VisitWorkspace({
   appointmentId,
   patientId,
+  patientNameAr,
   note,
   scribe,
   preparingFor,
@@ -85,6 +87,8 @@ export function VisitWorkspace({
 }: {
   appointmentId: string;
   patientId: string;
+  /** For the consent signing sheet (finishing a visit that was never checked in). */
+  patientNameAr: string;
   /** Nurse / assistant while the patient is in the room: "ready for doctor" (once). */
   handover: { called: boolean } | null;
   /** The visit's day (Riyadh): after posting, My Day opens on it. */
@@ -113,6 +117,19 @@ export function VisitWorkspace({
   const aiUsed = note.aiDrafted || aiHere;
   const post = useAction();
   const te = useTranslations("errors");
+  /** Finishing checks the patient in first; a consent still to sign opens the signing sheet. */
+  const [consent, setConsent] = useState<ConsentTemplateView | null>(null);
+  const finish = () =>
+    post.run(
+      () => postVisitAction({ appointmentId, noteId: note.id, body, aiReviewed: reviewed }),
+      (r) => {
+        if ("consent" in r && r.consent) {
+          setConsent(r.consent);
+          return;
+        }
+        router.push(`/my-day?date=${visitDay}`);
+      },
+    );
   // The note saves itself a moment after typing stops (no "Save draft" button).
   const [savedBody, setSavedBody] = useState(note.body);
   const [saving, setSaving] = useState(false);
@@ -206,11 +223,7 @@ export function VisitWorkspace({
             data-testid="post-visit"
             onClick={() => {
               if (!window.confirm(t("postConfirm"))) return;
-              post.run(
-                () =>
-                  postVisitAction({ appointmentId, noteId: note.id, body, aiReviewed: reviewed }),
-                () => router.push(`/my-day?date=${visitDay}`),
-              );
+              finish();
             }}
           >
             {!post.pending && <Check />}
@@ -219,6 +232,19 @@ export function VisitWorkspace({
         </div>
         <FormError message={post.error} />
       </div>
+      {consent && (
+        <ConsentSignDialog
+          open
+          template={consent}
+          patient={{ id: patientId, nameAr: patientNameAr }}
+          appointmentId={appointmentId}
+          onClose={() => setConsent(null)}
+          onSigned={() => {
+            setConsent(null);
+            finish(); // consent signed → finish the visit
+          }}
+        />
+      )}
     </div>
   );
 }

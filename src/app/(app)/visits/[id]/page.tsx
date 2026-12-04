@@ -192,6 +192,13 @@ export default async function VisitPage({ params }: { params: Promise<{ id: stri
     .slice(0, 3);
   const balance = balanceFor(data.pkgs, visit.patientId, visit.serviceId);
   const videoNow = visit.isVirtual ? videoState(visit, "doctor") : null;
+  // Booked for today at the clinic: "Start visit" checks the patient in too (short journey).
+  const startsToday =
+    !visit.isVirtual &&
+    !preparingFor &&
+    ["booked", "confirmed"].includes(status) &&
+    riyadhDay(visit.startsAt) === riyadhDay(new Date());
+  const canStart = status === "arrived" || startsToday;
   const toNoteView = (n: (typeof data.notes)[number]) => ({
     id: n.id,
     status: n.status,
@@ -315,6 +322,7 @@ export default async function VisitPage({ params }: { params: Promise<{ id: stri
               <VisitWorkspace
                 appointmentId={visit.appointmentId}
                 patientId={visit.patientId}
+                patientNameAr={data.patient?.nameAr ?? ""}
                 note={{
                   id: thisNote.id,
                   body: thisNote.body,
@@ -357,11 +365,16 @@ export default async function VisitPage({ params }: { params: Promise<{ id: stri
               <Card>
                 <CardContent className="flex flex-col items-start gap-3 pt-4 md:pt-5">
                   <p className="text-muted-foreground text-sm">
-                    {status === "arrived" ? t("startHint") : t("prepareHint")}
+                    {status === "arrived"
+                      ? t("startHint")
+                      : startsToday
+                        ? t("startCheckInHint")
+                        : t("prepareHint")}
                   </p>
                   <StartVisitButton
                     appointmentId={visit.appointmentId}
-                    label={status === "arrived" ? t("start") : t("openNote")}
+                    patient={{ id: visit.patientId, nameAr: data.patient?.nameAr ?? "" }}
+                    label={canStart ? t("start") : t("openNote")}
                   />
                 </CardContent>
               </Card>

@@ -118,9 +118,11 @@ No nurse step: the doctor starts, writes and posts the visit.
   Join only around the visit time and after the `telehealth` consent (`visit.ts`). The provider (Daily today,
   key `DAILY_API_KEY`) sits behind `provider.ts` so it can be swapped for a Saudi-hosted server. Never recorded.
   The patient joining = check-in (`videoCheckIn`: consent → package deduction once → "arrived").
-- Doctor's visit screen `/visits/<id>` (`src/lib/visits/visit.ts`, UI `visit-workspace.tsx`): "Start visit" (arrived →
-  in_session + the visit's ONE note draft + the booked service as an invoice line) and "Post visit" (`postVisit`:
-  note + complete in ONE transaction, no separate signing step). Own appointments (or assisted doctors') only.
+- Doctor's visit screen `/visits/<id>` (`src/lib/visits/visit.ts`, UI `visit-workspace.tsx`): "Start visit" (`beginVisit`:
+  arrived → in_session + the visit's ONE note draft + the booked service as an invoice line) and "Finish visit"
+  (`postVisit`: note + complete in ONE transaction, no separate signing step). Short journey: on a clinic visit booked
+  for TODAY, Start / Finish also check the patient in (`checkInSteps`: consent first — nothing changes until signed —
+  then package session, arrived). Doctors may check in their OWN patients (`mayCheckIn`). Own appointments (or assisted doctors') only.
   While open, the visit gets medication / treatment orders (`visit_orders`, clinic instructions, not a Wasfaty
   prescription) and invoice codes (`visit_charges`: a service or a price-list item from `billing_items`, Setup →
   Price list; code, name and price are COPIED at that moment). Once completed / cancelled / no-show, orders and
@@ -138,6 +140,8 @@ No nurse step: the doctor starts, writes and posts the visit.
   visit's invoice lines (package sessions at 0; no lines → the booked service at list price), payment, method and
   the invoice number from the clinic's OWN (ZATCA) system → ONE `visit_checkouts` row per visit, append-only, only
   for a completed visit (database policy `app_visit_completed()`). The amount due is computed on the server.
+  A clinic may switch this payment step off (`tenant_settings.checkout_enabled`, Clinic details): finished visits
+  then go straight to Done on the board (the checkout page still works when opened).
   Treatment-plan orders suggest the next sessions (first free time from each target day, same doctor first),
   booked through the normal booking engine. Patient instructions = `InstructionSheet` (orders + next
   appointments, never notes): printed at `/instructions/<id>` or sent as WhatsApp `visit_instructions` with a

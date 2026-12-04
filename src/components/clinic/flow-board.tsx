@@ -9,8 +9,8 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Locale } from "@/i18n/config";
 import {
-  FLOW_STAGES,
   flowStage,
+  flowStages,
   minutesSince,
   needsAttention,
   stageSince,
@@ -58,6 +58,7 @@ export function FlowBoard({
   doctorsManageOwnSchedule,
   day,
   canCheckout,
+  checkoutOn = true,
 }: {
   appointments: ApptView[];
   doctors: PickOption[];
@@ -67,6 +68,8 @@ export function FlowBoard({
   /** The day shown (YYYY-MM-DD, Riyadh). Times are shown only when it is today. */
   day: string;
   canCheckout: boolean;
+  /** The clinic records payment after each visit (else finished visits go straight to Done). */
+  checkoutOn?: boolean;
 }) {
   const t = useTranslations("flow");
   const tc = useTranslations("calendar");
@@ -84,7 +87,7 @@ export function FlowBoard({
 
   const isToday = riyadhParts(now.toISOString()).day === day;
   const placed = appointments
-    .map((a) => ({ a, stage: flowStage(a) }))
+    .map((a) => ({ a, stage: flowStage(a, checkoutOn) }))
     .filter((x): x is { a: ApptView; stage: FlowStage } => x.stage !== null);
   const open = appointments.find((a) => a.id === openId) ?? null;
   const duration = (m: number) =>
@@ -101,8 +104,14 @@ export function FlowBoard({
   return (
     <>
       <FormError message={error} />
-      <div className="grid gap-3 md:grid-cols-3 2xl:grid-cols-6" data-testid="flow-board">
-        {FLOW_STAGES.map((stage) => {
+      <div
+        className={cn(
+          "grid gap-3 md:grid-cols-3",
+          checkoutOn ? "2xl:grid-cols-5" : "2xl:grid-cols-4",
+        )}
+        data-testid="flow-board"
+      >
+        {flowStages(checkoutOn).map((stage) => {
           const cards = placed
             .filter((x) => x.stage === stage)
             .sort((x, y) => stageSince(x.a, stage).localeCompare(stageSince(y.a, stage)));
@@ -222,7 +231,7 @@ export function FlowBoard({
                       {stage === "waiting" && (canManage || a.practitionerId === memberId) && (
                         <CallInButton appointmentId={a.id} calledAt={a.flow.calledAt} now={now} />
                       )}
-                      {stage === "expected" && canManage && (
+                      {stage === "expected" && (canManage || a.practitionerId === memberId) && (
                         <Button
                           size="sm"
                           variant="outline"

@@ -132,6 +132,7 @@ const DEFAULT_SETTINGS: Settings = {
   site: {},
   whatsappWebhookVerifiedAt: null,
   requireTwoFactor: false,
+  checkoutEnabled: true,
   vatMode: "none",
   vatPercent: 15,
 };
@@ -306,7 +307,13 @@ async function assertDoctorForService(tx: TenantTx, serviceId: string, memberId:
   if (allowed && !allowed.has(memberId)) throw new BookingError("not_for_service");
 }
 
-const DOCTOR_STATUS_STEPS: readonly AppointmentStatus[] = ["confirmed", "in_session", "completed"];
+// "arrived" only through check-in (changeStatus refuses it otherwise): doctors check in their own.
+const DOCTOR_STATUS_STEPS: readonly AppointmentStatus[] = [
+  "confirmed",
+  "arrived",
+  "in_session",
+  "completed",
+];
 
 function isOwn(actor: Actor, appt: { practitionerId: string }) {
   return !!actor.memberId && appt.practitionerId === actor.memberId;

@@ -1,11 +1,13 @@
 /**
  * Check-in: consent → package deduction → "arrived". All in ONE transaction, and safe to
  * repeat: a second tap (or two receptionists at once) never deducts twice.
+ * Reception checks anyone in; a doctor checks in their OWN patients (and "Start visit" does it
+ * for them, see visit.ts).
  */
 import type { TenantTx } from "@/db/tenant";
 import { audit } from "@/lib/audit";
 import type { Actor } from "@/lib/auth/db";
-import { assertCan } from "@/lib/auth/permissions";
+import { can } from "@/lib/auth/permissions";
 import {
   BookingError,
   changeStatus,
@@ -33,9 +35,28 @@ export async function checkIn(
   actor: Actor,
   appointmentId: string,
 ): Promise<CheckInResult> {
-  assertCan(actor.roles, "appointments:manage");
   // Row lock: a simultaneous second check-in waits here, then sees "arrived".
   const appt = await getAppointment(tx, appointmentId, true);
+  if (!mayCheckIn(actor, appt)) throw new BookingError("not_allowed");
+  return checkInSteps(tx, actor, appt);
+}
+
+/** Reception and admins: anyone. A doctor: their own patients. */
+export function mayCheckIn(actor: Actor, appt: { practitionerId: string }) {
+  if (can(actor.roles, "appointments:manage")) return true;
+  return (
+    can(actor.roles, "appointments:own") &&
+    !!actor.memberId &&
+    appt.practitionerId === actor.memberId
+  );
+}
+
+/** The check-in itself, for an appointment already loaded with a row lock (permission checked). */
+export async function checkInSteps(
+  tx: TenantTx,
+  actor: Actor,
+  appt: Awaited<ReturnType<typeof getAppointment>>,
+): Promise<CheckInResult> {
   if (["arrived", "in_session", "completed"].includes(appt.status))
     return { status: "already_checked_in" };
   if (!["booked", "confirmed"].includes(appt.status)) throw new BookingError("bad_status");

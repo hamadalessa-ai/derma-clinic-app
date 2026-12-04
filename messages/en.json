@@ -241,12 +241,12 @@
     "care_team_not_assistant": "Give this person the Nurse / assistant role first.",
     "care_team_not_doctor": "Only doctors can be chosen.",
     "care_team_not_found": "Staff member not found.",
-    "visit_locked": "This visit is already posted. Add a correction underneath instead.",
+    "visit_locked": "This visit is already finished. Add a correction underneath instead.",
     "visit_bad_item": "That code isn't on the price list (or is switched off).",
     "visit_not_found": "Visit not found.",
-    "visit_no_note": "Write the visit note before posting.",
+    "visit_no_note": "Write the visit note before finishing.",
     "setup_code_taken": "Another item already uses this code.",
-    "visit_not_completed": "The visit hasn't been posted yet.",
+    "visit_not_completed": "The visit hasn't been finished yet.",
     "visit_checked_out": "This visit is already checked out.",
     "visit_method_needed": "Choose how the patient paid.",
     "notFoundTitle": "Page not found",
@@ -282,7 +282,8 @@
     "correction_closed": "This note was signed more than 7 days ago: add an addendum instead.",
     "unchanged": "Nothing was changed.",
     "visit_discount_too_big": "The discount is more than what is left to pay.",
-    "visit_discount_reason_needed": "Write the reason for the discount."
+    "visit_discount_reason_needed": "Write the reason for the discount.",
+    "visit_consent_required": "The patient must sign the visit's consent first."
   },
   "deviceTypes": {
     "hair_removal_laser": "Hair removal laser",
@@ -697,7 +698,9 @@
     "selfCheckIn": "Patients check themselves in",
     "selfCheckInHint": "On the visit day patients get a WhatsApp message with an \"I've arrived\" button (also on their patient page). Staff then tap \"Call in\" and the patient gets the room on WhatsApp.",
     "selfCheckInBefore": "From (minutes before the visit)",
-    "selfCheckInAfter": "Until (minutes after its start)"
+    "selfCheckInAfter": "Until (minutes after its start)",
+    "checkoutTitle": "Record payment after every visit",
+    "checkoutHint": "On: finished visits go to reception's payment step (Checkout). Off: they go straight to Done — for clinics that take payment in their own system."
   },
   "book": {
     "title": "Book your appointment",
@@ -863,7 +866,7 @@
       "concern_note": "Internal note on a patient concern",
       "follow_up_request": "Doctor asks to book a follow-up",
       "doctor_needed": "The nurse says a patient is ready for me",
-      "ready_for_checkout": "Visit posted — ready for checkout"
+      "ready_for_checkout": "Visit finished — ready for checkout"
     },
     "twoFactorTitle": "Two-step verification"
   },
@@ -1269,10 +1272,10 @@
     "noEarlier": "No earlier signed notes.",
     "assisting": "You're preparing this visit for {name}.",
     "noteFor": "Visit note — {name}",
-    "post": "Post visit",
+    "post": "Finish visit",
     "postHint": "Saves the note, orders and charges, and completes the visit.",
     "postHintFor": "Posting in {name}'s name.",
-    "postConfirm": "Post this visit? The note can't be changed afterwards, only added to.",
+    "postConfirm": "Finish this visit? You can correct the note for 7 days; after that, only add to it.",
     "orders": "Medication & treatment",
     "noOrders": "No medication or treatment added.",
     "ordersHint": "Clinic instructions for reception and the patient — not an official prescription.",
@@ -1303,7 +1306,9 @@
     "readyHint": "When the patient is prepared, tell the doctor. Reception sees it on the flow board.",
     "readyForDoctor": "Ready for doctor",
     "doctorCalled": "The doctor has been told the patient is ready.",
-    "membership": "Membership"
+    "membership": "Membership",
+    "startCheckInHint": "The patient is booked for today. Starting the visit checks them in too.",
+    "checkedInToo": "Patient checked in and the visit started."
   },
   "sign": {
     "title": "{name}, your consent form",
@@ -1996,7 +2001,7 @@
   "checkout": {
     "title": "Checkout",
     "back": "Patient flow",
-    "notPosted": "This visit hasn't been posted by the doctor or nurse yet.",
+    "notPosted": "The doctor hasn't finished this visit yet.",
     "invoice": "Invoice lines",
     "due": "Amount due",
     "payment": "Payment",

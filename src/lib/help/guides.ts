@@ -31,8 +31,8 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
       link: { href: "/calendar?view=flow", permission: "calendar:view" },
       steps: [
         s(
-          "افتح «اليوم» (أول صفحة). ترى كل مريض اليوم: متوقع، في الانتظار، مع الممرضة، مع الطبيب، المحاسبة، انتهت.",
-          "Open Today (the first page). Every patient today is in a column: Expected, Waiting, With nurse, With doctor, Checkout, Done.",
+          "افتح «اليوم» (أول صفحة). ترى كل مريض اليوم: متوقع، في الانتظار، مع الطبيب، المحاسبة، انتهت. (إن أوقف المدير خطوة الدفع، تنتقل الزيارة المنتهية مباشرة إلى «انتهت».)",
+          "Open Today (the first page). Every patient today is in a column: Expected, Waiting, With doctor, Checkout, Done. (If the admin turned the payment step off, a finished visit goes straight to Done.)",
         ),
         s(
           "البطاقة المحاطة بلون برتقالي تعني انتظاراً أكثر من 15 دقيقة أو تأخراً أكثر من 10 دقائق.",
@@ -110,8 +110,8 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
       link: { href: "/calendar?view=flow", permission: "visits:checkout" },
       steps: [
         s(
-          "عندما يرحّل الطبيب أو الممرضة الزيارة يصلك إشعار، وينتقل المريض إلى عمود «المحاسبة». اضغط «المحاسبة».",
-          "When the doctor or nurse posts the visit you get a notification and the patient moves to Checkout. Press Checkout.",
+          "عندما يُنهي الطبيب الزيارة يصلك إشعار، وينتقل المريض إلى عمود «المحاسبة». اضغط «المحاسبة».",
+          "When the doctor finishes the visit you get a notification and the patient moves to Checkout. Press Checkout.",
         ),
         s(
           "ترى بنود الفاتورة والمبلغ المستحق (الجلسات المدفوعة بالباقة = صفر). أدخل المبلغ وطريقة الدفع ورقم الفاتورة من نظام العيادة، ثم «إتمام المحاسبة».",
@@ -193,27 +193,27 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
           "Open My Day on your phone and add it to the home screen from the browser menu.",
         ),
         s(
-          "فعّل الإشعارات من «حسابي» (اضغط اسمك أعلى الصفحة): يصلك إشعار عند حضور المريض أو عندما تقول الممرضة إنه جاهز.",
-          "Turn on notifications in My account (tap your name at the top): you are told when a patient arrives or the nurse says they are ready.",
+          "فعّل الإشعارات من «حسابي» (اضغط اسمك أعلى الصفحة): يصلك إشعار عند حضور المريض.",
+          "Turn on notifications in My account (tap your name at the top): you are told when a patient arrives.",
         ),
       ],
     },
     {
       id: "visit",
-      titleAr: "الزيارة: الملاحظة والأوامر والترحيل",
-      titleEn: "The visit: note, orders, post",
+      titleAr: "الزيارة: البدء والملاحظة والإنهاء",
+      titleEn: "The visit: start, note, finish",
       steps: [
         s(
-          "اضغط «بدء الزيارة». اكتب الملاحظة أو أملِها: المساعد الكتابي يكتب مسودة بالإنجليزية فقط، ولا يضيف تشخيصاً أو جرعات من عنده، ولا يوقّع أبداً. قبل النشر ضع علامة «راجعت المسودة».",
-          'Press Start visit. Type or dictate the note: the writing assistant only writes an English draft, adds no diagnosis or doses of its own, and never signs. Before posting, tick "I\'ve checked the draft".',
+          "اضغط «بدء الزيارة» من «يومي» أو من الزيارة. إن لم يسجّل الاستقبال وصول المريض، يُسجَّل تلقائياً (يُطلب توقيع الإقرار أولاً إن لزم، وتُخصم جلسة الباقة). اكتب الملاحظة أو أملِها: المساعد الكتابي يكتب مسودة بالإنجليزية فقط، ولا يضيف تشخيصاً أو جرعات من عنده، ولا يوقّع أبداً. قبل الإنهاء ضع علامة «راجعت المسودة».",
+          "Press Start visit on My Day or the visit. If reception hasn't checked the patient in, it happens now (the consent is signed first if needed, and a package session is used). Type or dictate the note: the writing assistant only writes an English draft, adds no diagnosis or doses of its own, and never signs. Before finishing, tick \"I've checked the draft\".",
         ),
         s(
           "أضف الأدوية وخطة العلاج (عدد الجلسات وكل كم أسبوع) ورموز الفاتورة.",
           "Add medication, the treatment plan (sessions and weeks between them) and invoice codes.",
         ),
         s(
-          "«ترحيل الزيارة» يحفظ كل شيء وينهي الزيارة في خطوة واحدة. خلال 7 أيام يمكنك «تصحيح الملاحظة» (يبقى النص السابق محفوظاً ويظهر تحت «النسخ السابقة»)؛ بعدها أضف ملحقاً أسفل الملاحظة.",
-          "Post visit saves everything and completes the visit in one step. For 7 days you can use Correct note (the earlier text is kept under Earlier versions); after that, add an addendum underneath.",
+          "«إنهاء الزيارة» يحفظ كل شيء وينهي الزيارة في خطوة واحدة. خلال 7 أيام يمكنك «تصحيح الملاحظة» (يبقى النص السابق محفوظاً ويظهر تحت «النسخ السابقة»)؛ بعدها أضف ملحقاً أسفل الملاحظة.",
+          "Finish visit saves everything and completes the visit in one step. For 7 days you can use Correct note (the earlier text is kept under Earlier versions); after that, add an addendum underneath.",
         ),
       ],
     },
@@ -250,8 +250,8 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
           "Patient file → Photos: grouped by area and date. Tap two photos of the same area to compare them side by side (before / after).",
         ),
         s(
-          "الصورة الخاطئة تُخفى مع ذكر السبب ولا تُحذف. يراها الأطباء والممرضات ومدير العيادة فقط، وكل فتح لها يُسجَّل.",
-          "A wrong photo is hidden with a reason, never deleted. Only doctors, nurses and the clinic admin see photos, and every view is logged.",
+          "الصورة الخاطئة تُخفى مع ذكر السبب ولا تُحذف. يراها الأطباء ومدير العيادة فقط، وكل فتح لها يُسجَّل.",
+          "A wrong photo is hidden with a reason, never deleted. Only doctors and the clinic admin see photos, and every view is logged.",
         ),
       ],
     },
@@ -269,8 +269,8 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
           "Attach the lab's report (PDF or photo). Low and high values are marked automatically. A mistake is voided with a reason, then entered again.",
         ),
         s(
-          "«طلب إعادة تحليل» بموعد استحقاق؛ يظهر في الملف والزيارة حتى تُدخل نتيجته. النتائج للأطباء والممرضات فقط.",
-          "Request repeat test with a due date; it shows on the file and visit until its result is entered. Results are for doctors and nurses only.",
+          "«طلب إعادة تحليل» بموعد استحقاق؛ يظهر في الملف والزيارة حتى تُدخل نتيجته. النتائج للأطباء فقط.",
+          "Request repeat test with a due date; it shows on the file and visit until its result is entered. Results are for doctors only.",
         ),
       ],
     },
@@ -354,10 +354,6 @@ export const HELP_GUIDES: Record<HelpRole, HelpGuide[]> = {
         s(
           "إعدادات العيادة ← الفريق: أضف موظفاً فيصله رابط دعوة، واختر دوره وفرعه.",
           "Clinic settings → Team: add a staff member (they get an invitation link) and choose their role and branch.",
-        ),
-        s(
-          "للممرضة: اختر الأطباء الذين تعمل معهم، فترى أيامهم وتجهّز زياراتهم.",
-          "For a nurse: choose the doctors she works with, so she sees their days and prepares their visits.",
         ),
         s(
           "دعم المنصة لا يرى بيانات المرضى إلا بإذن مؤقت منك (من نفس الصفحة)، وكل ما يفعله مسجّل.",
