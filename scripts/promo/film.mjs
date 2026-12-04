@@ -40,6 +40,12 @@ const bracesOption = async (select) => {
   }
   throw new Error("no braces option");
 };
+/** The braces package's own card on the patient file (for a close-up). */
+const packageCard = (page) =>
+  page
+    .getByTestId("package-remaining")
+    .first()
+    .locator("xpath=ancestor::*[contains(concat(' ', @class, ' '), ' rounded-xl ')][1]");
 const shot = async (page, name, opts = {}) => {
   await page.waitForTimeout(opts.wait ?? 600);
   const path = `${OUT}/${name}.jpg`;
@@ -168,6 +174,7 @@ await step("package sold", async () => {
   await desk.getByRole("button", { name: "بيع باقة" }).click();
   await desk.getByTestId("package-remaining").first().waitFor({ timeout: 15000 });
   await shot(desk, "s08-package-12");
+  await shot(desk, "s08-package-12-card", { locator: packageCard(desk) });
 });
 
 // ── 5. The patient flow board: her card moves along ──
@@ -188,6 +195,7 @@ await step("board: expected", async () => {
 await step("package after check-in", async () => {
   await desk.goto(`${BASE}/patients/${REEM_ID}?tab=packages`, { waitUntil: "networkidle" });
   await shot(desk, "s09-package-11");
+  await shot(desk, "s09-package-11-card", { locator: packageCard(desk) });
 });
 
 // ── 6–7. The orthodontist: start the visit, tooth chart, plan, the note ──
