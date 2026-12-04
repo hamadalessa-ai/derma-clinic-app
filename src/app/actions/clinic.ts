@@ -14,6 +14,7 @@ import {
   bookAppointment,
   changeStatus,
   getAppointment,
+  getSettings,
   findFreeSlots,
   moveAppointment,
   removeTimeBlock,
@@ -23,7 +24,12 @@ import { doctorNames } from "@/lib/booking/doctor-names";
 import { can, type Role } from "@/lib/auth/permissions";
 import { APPOINTMENT_STATUSES } from "@/lib/booking/status";
 import { atRiyadh, riyadhTime } from "@/lib/booking/time";
-import { saveConsentRule, saveTemplateVersion, signConsent } from "@/lib/consents/consents";
+import {
+  saveConsentRule,
+  saveTemplateVersion,
+  signConsent,
+  type ConsentTemplate,
+} from "@/lib/consents/consents";
 import { CONSENT_RULES, type SiteContent } from "@/db/schema";
 import { refreshDemoWeek } from "@/lib/demo/refresh";
 import { callIn } from "@/lib/visits/call-in";
@@ -125,11 +131,11 @@ import { addStandardServices } from "@/lib/setup/catalog";
 import {
   addCharge,
   addOrder,
+  beginVisit,
   postVisit,
   removeCharge,
   removeOrder,
   signAndComplete,
-  startVisit,
 } from "@/lib/visits/visit";
 import { decideRequest, doctorReschedule } from "@/lib/visits/reschedule";
 import { parse, staffAction, ValidationError, PAUSED_OK } from "@/lib/actions";
@@ -412,8 +418,22 @@ export async function statusAction(input: { appointmentId: string; to: string; r
   });
 }
 
+/** The consent form as the signing sheet needs it (no other fields leave the server). */
+function consentView(t: ConsentTemplate) {
+  return {
+    id: t.id,
+    code: t.code,
+    version: t.version,
+    titleAr: t.titleAr,
+    titleEn: t.titleEn,
+    bodyAr: t.bodyAr,
+    bodyEn: t.bodyEn,
+  };
+}
+
+/** Reception checks anyone in; a doctor their own patients (checked again in checkIn). */
 export async function checkInAction(appointmentId: string) {
-  return staffAction("appointments:manage", async (_ctx, actor) => {
+  return staffAction(["appointments:manage", "appointments:own"], async (_ctx, actor) => {
     const id = parse(uuid, appointmentId);
     const r = await withActor(actor, (tx) => checkIn(tx, actor, id));
     refreshScreens();
@@ -423,19 +443,7 @@ export async function checkInAction(appointmentId: string) {
       ]);
     }
     if (r.status === "consent_required") {
-      const t = r.template;
-      return {
-        status: r.status,
-        template: {
-          id: t.id,
-          code: t.code,
-          version: t.version,
-          titleAr: t.titleAr,
-          titleEn: t.titleEn,
-          bodyAr: t.bodyAr,
-          bodyEn: t.bodyEn,
-        },
-      };
+      return { status: r.status, template: consentView(r.template) };
     }
     return r;
   });
@@ -855,11 +863,17 @@ export async function signNoteAction(input: {
   });
 }
 
-/** The doctor starts the visit: patient → "with the doctor", the visit's note draft ready. */
+/**
+ * The doctor starts the visit: a patient booked for today is checked in on the spot (consent
+ * first, if needed), patient → "with the doctor", the visit's note draft ready.
+ */
 export async function startVisitAction(input: { appointmentId: string }) {
   return staffAction("notes:write", async (_ctx, actor) => {
     const v = parse(z.object({ appointmentId: uuid }), input);
-    const r = await withActor(actor, (tx) => startVisit(tx, actor, v.appointmentId));
+    const r = await withActor(actor, (tx) => beginVisit(tx, actor, v.appointmentId));
+    if (r.status === "consent_required") {
+      return { status: r.status, template: consentView(r.template) };
+    }
     refreshScreens();
     revalidatePath(`/visits/${v.appointmentId}`);
     return r;
@@ -914,15 +928,20 @@ export async function postVisitAction(input: {
       }),
       input,
     );
-    const r = await withActor(actor, (tx) => postVisit(tx, actor, v));
+    const r = await withActor(actor, async (tx) => ({
+      ...(await postVisit(tx, actor, v)),
+      checkoutOn: (await getSettings(tx)).checkoutEnabled,
+    }));
+    // The patient must sign the visit's consent first: nothing was saved; the screen asks.
+    if (r.consent) return { completed: false, consent: consentView(r.consent) };
     visitChanged(v.appointmentId);
     revalidatePath("/clinical-notes");
-    if (r.completed) {
+    if (r.completed && r.checkoutOn) {
       notifyLater(actor.tenantId, [
         { type: "ready_for_checkout", appointmentId: v.appointmentId, actorUserId: actor.userId },
       ]);
     }
-    return r;
+    return { completed: r.completed };
   });
 }
 
@@ -1171,6 +1190,7 @@ const settingsInput = z.object({
   aiDailyLimit: z.number().int().min(10).max(2000).optional(),
   aiScribeEnabled: z.boolean().optional(),
   requireTwoFactor: z.boolean().optional(),
+  checkoutEnabled: z.boolean().optional(),
   vatMode: z.enum(["none", "included", "added"]).optional(),
   vatPercent: z.number().int().min(0).max(30).optional(),
 });

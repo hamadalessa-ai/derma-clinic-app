@@ -120,6 +120,39 @@ export function TwoFactorSettingForm({ initial }: { initial: boolean }) {
   );
 }
 
+/** Record payment after every visit (reception's checkout step): on/off (clinic admin). */
+export function CheckoutSettingForm({ initial }: { initial: boolean }) {
+  const t = useTranslations("settings");
+  const [on, setOn] = useState(initial);
+  const [msg, setMsg] = useState<string | null>(null);
+  const { run, pending, error } = useAction();
+  return (
+    <div className="flex flex-col gap-2" data-testid="checkout-setting">
+      <label className="flex items-center gap-3">
+        <input
+          type="checkbox"
+          className="accent-brand size-5"
+          checked={on}
+          disabled={pending}
+          data-testid="checkout-enabled"
+          onChange={(e) => {
+            const value = e.target.checked;
+            setOn(value);
+            run(
+              () => updateSettingsAction({ checkoutEnabled: value }),
+              () => setMsg(t("savedOk")),
+            );
+          }}
+        />
+        <span className="font-medium">{t("checkoutTitle")}</span>
+      </label>
+      <p className="text-muted-foreground text-sm">{t("checkoutHint")}</p>
+      <FormError message={error} />
+      <FormSuccess message={msg} />
+    </div>
+  );
+}
+
 /** AI scribe for doctors: on/off (clinic admin). */
 export function ScribeSettingForm({ initial, keySet }: { initial: boolean; keySet: boolean }) {
   const t = useTranslations("scribe");

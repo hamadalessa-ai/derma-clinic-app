@@ -66,6 +66,12 @@ export function MyDayList({
   const [openId, setOpenId] = useState<string | null>(null);
   // The time the list was shown (refreshed with the page), to find the next visit.
   const [loadedAt] = useState(() => Date.now());
+  const isToday = riyadhParts(new Date(loadedAt).toISOString()).day === day;
+  // Short journey: a patient booked for today is started straight away (that checks them in).
+  const canStart = (a: ApptView) =>
+    !a.isVirtual &&
+    (a.status === "arrived" ||
+      (isToday && !assisting && (a.status === "booked" || a.status === "confirmed")));
   const open = appointments.find((a) => a.id === openId) ?? null;
   const { run, pending, error } = useAction();
   const block = useAction();
@@ -172,9 +178,10 @@ export function MyDayList({
                 now={new Date(loadedAt)}
               />
             )}
-            {a.status === "arrived" && !a.isVirtual && (
+            {canStart(a) && (
               <StartVisitButton
                 appointmentId={a.id}
+                patient={a.patient}
                 label={t("startVisit")}
                 size="sm"
                 variant={mainVariant}
@@ -191,7 +198,7 @@ export function MyDayList({
                 {t("startVideo")}
               </Link>
             ) : (
-              a.status !== "arrived" && (
+              !canStart(a) && (
                 <Link
                   href={`/visits/${a.id}`}
                   className={buttonVariants({
