@@ -351,6 +351,9 @@ try {
   await pub.addCookies([{ name: "NEXT_LOCALE", value: "ar", url: BASE }]);
   const p = await pub.newPage();
   await p.goto(`${BASE}/book`, { waitUntil: "networkidle" });
+  if (await p.getByTestId("step-branch").count()) {
+    await p.getByTestId("step-branch").locator("button").first().click();
+  }
   await p.locator("[data-service]").first().click();
   await p.getByTestId("doctor-any").click();
   await p.locator("[data-day]:not([disabled])").nth(1).click();
