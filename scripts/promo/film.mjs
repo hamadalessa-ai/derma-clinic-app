@@ -174,8 +174,30 @@ await step("package sold", async () => {
   await desk.getByRole("button", { name: "بيع باقة" }).click();
   await desk.getByTestId("package-remaining").first().waitFor({ timeout: 15000 });
   await shot(desk, "s08-package-12");
-  await shot(desk, "s08-package-12-card", { locator: packageCard(desk) });
+  await narrowCard("s08-package-12-card");
 });
+
+// The package card on a narrow screen (it stacks, so it reads well in a phone video).
+let narrow = null;
+async function narrowCard(name) {
+  if (!narrow) {
+    const ctx = await browser.newContext({
+      viewport: { width: 520, height: 900 },
+      deviceScaleFactor: 2,
+      timezoneId: "Asia/Riyadh",
+    });
+    narrow = await ar(ctx);
+    await narrow.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+    await narrow.locator('input[type="email"]').fill("reception.riyadh1@derma.demo");
+    await narrow.locator('input[type="password"]').fill(PASSWORD);
+    await narrow.locator('button[type="submit"]').click();
+    await narrow.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 20000 });
+  }
+  await narrow.goto(`${BASE}/patients/${REEM_ID}?tab=packages`, { waitUntil: "networkidle" });
+  const card = packageCard(narrow);
+  await card.scrollIntoViewIfNeeded();
+  await shot(narrow, name, { locator: card });
+}
 
 // ── 5. The patient flow board: her card moves along ──
 const board = async (page) =>
@@ -195,7 +217,7 @@ await step("board: expected", async () => {
 await step("package after check-in", async () => {
   await desk.goto(`${BASE}/patients/${REEM_ID}?tab=packages`, { waitUntil: "networkidle" });
   await shot(desk, "s09-package-11");
-  await shot(desk, "s09-package-11-card", { locator: packageCard(desk) });
+  await narrowCard("s09-package-11-card");
 });
 
 // ── 6–7. The orthodontist: start the visit, tooth chart, plan, the note ──
