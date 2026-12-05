@@ -1,0 +1,10 @@
+
+> derma-clinic-app@0.1.0 start /home/runner/work/derma-clinic-app/derma-clinic-app
+> next start
+
+▲ Next.js 16.4.6
+- Local:         http://localhost:3000
+- Network:       http://10.1.0.102:3000
+✓ Ready in 117ms
+✓ Running next.config.ts took 52ms
+[demo message] booking_code → 05•••••027 (simulator only)
