@@ -1,0 +1,86 @@
+# Promo film: pictures of one patient's journey (braces) in an SDC-branded copy of the demo, for
+# the promo video. Runs on a throwaway database inside the job (scripts/promo/sdc.sql); FAKE
+# patients only. Run from Actions → "Promo film" (or push to claude/promo-film*); the pictures go
+# to the "promo-frames" branch.
+name: Promo film
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ["claude/promo-film*"]
+
+permissions:
+  contents: write # to publish the pictures on the "promo-frames" branch
+
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: localdev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL_ADMIN: postgresql://postgres:localdev@127.0.0.1:5432/postgres
+      DATABASE_URL: postgresql://clinic_app:localdev-clinic-app@127.0.0.1:5432/derma_dev
+      BETTER_AUTH_SECRET: promo-only-not-a-real-secret-0123456789
+      BETTER_AUTH_URL: http://localhost:3000
+      APP_ROOT_DOMAIN: localhost
+      DEMO_DEFAULT_CLINIC: derma
+      MESSAGE_DEMO_MODE: "on"
+      DEMO_LOGIN_LIMIT: "1000"
+      # Shows the writing assistant's button on the visit screen; nothing is ever sent with it.
+      ANTHROPIC_API_KEY: promo-not-a-real-key
+      # Links in the filmed WhatsApp messages: a reserved example address, never a real site.
+      APP_PUBLIC_URL: https://sdc.example
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:local
+      - name: Brand the throwaway copy as SDC
+        run: psql "postgresql://postgres:localdev@127.0.0.1:5432/derma_dev" -v ON_ERROR_STOP=1 -f scripts/promo/sdc.sql
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Film
+        run: |
+          pnpm start > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/login > /dev/null && break; sleep 1; done
+          node scripts/promo/film.mjs
+      - name: The captions' font (IBM Plex Sans Arabic, open font licence)
+        run: |
+          mkdir -p promo/fonts
+          for w in Regular Medium SemiBold Bold; do
+            curl -sfL -o promo/fonts/IBMPlexSansArabic-$w.ttf \
+              "https://github.com/google/fonts/raw/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-$w.ttf" || true
+          done
+      - name: The voice-over takes (ElevenLabs links in scripts/promo/voice.txt, if any)
+        run: |
+          mkdir -p promo/voice
+          if [ -f scripts/promo/voice.txt ]; then
+            while read -r name url; do
+              [ -n "$name" ] && curl -sfL -o "promo/voice/$name" "$url" || true
+            done < scripts/promo/voice.txt
+          fi
+      - name: Publish the pictures on the promo-frames branch
+        run: |
+          mkdir -p /tmp/pub && cp -r promo/* /tmp/pub/ && cp server.log /tmp/pub/ || true
+          cd /tmp/pub
+          git init -q -b promo-frames
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Promo frames at ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" promo-frames

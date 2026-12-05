@@ -182,6 +182,8 @@ export function VisitWorkspace({
             className="min-h-40"
             aria-label={t("note")}
             data-testid="visit-note"
+            // Notes are often in English on an Arabic screen: follow the text's own direction.
+            dir="auto"
           />
           <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs">
             <span>{note.enteredByName ? tn("enteredBy", { name: note.enteredByName }) : ""}</span>
