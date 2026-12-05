@@ -118,7 +118,9 @@ await step("booking", async () => {
     await doc.click();
   }
   const dayBtn = phone.locator(`[data-day="${DAY}"]:not([disabled])`);
-  await (await dayBtn.count() ? dayBtn : phone.locator("[data-day]:not([disabled])").nth(1)).click();
+  await (
+    (await dayBtn.count()) ? dayBtn : phone.locator("[data-day]:not([disabled])").nth(1)
+  ).click();
   const times = phone.getByTestId("times");
   await times.locator("[data-time], [data-testid=no-times]").first().waitFor();
   const eleven = times.locator('[data-time="11:00"]');
@@ -146,7 +148,10 @@ await step("booking", async () => {
 const admin = await staff("admin@derma.demo");
 const simulator = async (name) => {
   await admin.goto(`${BASE}/whatsapp/simulator`, { waitUntil: "networkidle" });
-  const chat = admin.locator("[data-testid=conversation]").filter({ hasText: /ريم|0027/ }).first();
+  const chat = admin
+    .locator("[data-testid=conversation]")
+    .filter({ hasText: /ريم|0027/ })
+    .first();
   await chat.click();
   const frame = admin.getByTestId("simulator-phone");
   await frame.waitFor({ timeout: 15000 });
@@ -257,7 +262,10 @@ await step("treatment plan", async () => {
   await plan.getByTestId("plan-add-open").click();
   const svc = dr.getByTestId("plan-service");
   await svc.selectOption(await bracesOption(svc));
-  await dr.getByTestId("plan-tooth").selectOption({ index: 0 }).catch(() => {});
+  await dr
+    .getByTestId("plan-tooth")
+    .selectOption({ index: 0 })
+    .catch(() => {});
   await dr.getByTestId("plan-add-submit").click();
   await plan.getByTestId("plan-item").first().waitFor({ timeout: 15000 });
   await plan.scrollIntoViewIfNeeded();
