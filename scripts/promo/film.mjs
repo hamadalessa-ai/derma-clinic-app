@@ -31,6 +31,7 @@ const demoId = (key) => {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${v}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 };
 const REEM_ID = demoId(`derma:patient:${REEM.file}`);
+let narrow = null; // the narrow-screen page for the package close-ups
 
 /** The value of the "تقويم الأسنان" option (not the video consultation). */
 const bracesOption = async (select) => {
@@ -178,7 +179,6 @@ await step("package sold", async () => {
 });
 
 // The package card on a narrow screen (it stacks, so it reads well in a phone video).
-let narrow = null;
 async function narrowCard(name) {
   if (!narrow) {
     const ctx = await browser.newContext({
