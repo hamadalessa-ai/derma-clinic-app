@@ -3,4 +3,3 @@ node_modules
 pnpm-lock.yaml
 db/setup.sql
 db/migrations/meta
-.claude/skills
